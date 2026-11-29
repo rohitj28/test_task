@@ -1,0 +1,8 @@
+# Junos 22.4 target; requires existing LAB-CLIENT and LAB-APP zones and interfaces
+set security zones security-zone LAB-CLIENT address-book address CLIENT 192.0.2.10/32
+set security zones security-zone LAB-APP address-book address APP 198.51.100.10/32
+set security policies from-zone LAB-CLIENT to-zone LAB-APP policy LAB-HTTPS match source-address CLIENT
+set security policies from-zone LAB-CLIENT to-zone LAB-APP policy LAB-HTTPS match destination-address APP
+set security policies from-zone LAB-CLIENT to-zone LAB-APP policy LAB-HTTPS match application junos-https
+set security policies from-zone LAB-CLIENT to-zone LAB-APP policy LAB-HTTPS then permit
+set security policies from-zone LAB-CLIENT to-zone LAB-APP policy LAB-HTTPS then log session-close
