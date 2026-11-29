@@ -1,0 +1,22 @@
+[
+  {
+    "id": 10,
+    "src": "10.0.0.0/8",
+    "dst": "192.0.2.0/24",
+    "action": "accept",
+    "ingress": "users",
+    "egress": "apps",
+    "service": "tcp/443",
+    "enabled": true
+  },
+  {
+    "id": 20,
+    "src": "10.1.0.0/16",
+    "dst": "192.0.2.0/24",
+    "action": "deny",
+    "ingress": "users",
+    "egress": "apps",
+    "service": "tcp/443",
+    "enabled": true
+  }
+]
