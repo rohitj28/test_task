@@ -1,0 +1,12 @@
+---
+- name: Collect Cisco IOS facts without configuration changes
+  hosts: ios
+  gather_facts: false
+  connection: ansible.netcommon.network_cli
+  vars:
+    ansible_network_os: cisco.ios.ios
+  tasks:
+    - name: Gather device facts
+      cisco.ios.ios_facts:
+        gather_subset:
+          - min
