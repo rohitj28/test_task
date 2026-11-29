@@ -2,6 +2,9 @@
 
 A public technical reference collection for cloud architects and infrastructure engineers, covering enterprise Azure architecture, reusable infrastructure as code, security and operational automation. Maintained with AI assistance; examples are not claims of production deployment.
 
+## Flagship engineering references
+- [Inspected hybrid hub-and-spoke route assurance](reference-architectures/inspected-hub-spoke/): architecture, route bypass analysis, offline Python tests and change rollback. Six offline tests passed; Azure validation pending.
+
 ## Reference implementations
 - [Reusable Azure modules](terraform/modules/README.md): virtual networks, subnet security, inspection routing, Log Analytics and managed identity.
 - [Private compute](terraform/compute/README.md): Linux virtual machine reference and compute design considerations.
