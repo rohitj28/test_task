@@ -1,0 +1,38 @@
+{
+  "spaces": [
+    {
+      "name": "hub",
+      "cidr": "10.0.0.0/16"
+    },
+    {
+      "name": "app",
+      "cidr": "10.1.0.0/16"
+    },
+    {
+      "name": "on-prem",
+      "cidr": "172.16.0.0/16"
+    }
+  ],
+  "spokes": [
+    {
+      "name": "app",
+      "inspect": [
+        "172.16.0.0/16"
+      ],
+      "routes": [
+        {
+          "prefix": "0.0.0.0/0",
+          "next_hop": "firewall"
+        },
+        {
+          "prefix": "172.16.0.0/16",
+          "next_hop": "firewall"
+        },
+        {
+          "prefix": "172.16.2.0/24",
+          "next_hop": "gateway"
+        }
+      ]
+    }
+  ]
+}
