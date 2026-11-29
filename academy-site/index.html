@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Azure Automation Academy | Rohit Joshi</title><style> :root{color-scheme:dark;--bg:#0b1220;--panel:#132238;--muted:#a8b9cd;--accent:#77d7ff}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f7fb;font:16px/1.65 system-ui,sans-serif}header,main,footer{max-width:1080px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;border-bottom:1px solid #263950}a{color:var(--accent)}nav a{margin-left:16px}h1{font-size:clamp(2.6rem,7vw,4.8rem);line-height:1.04;letter-spacing:-.045em;margin:16px 0}h2{line-height:1.2}p{color:var(--muted)}.hero{padding:64px 0 40px}.eyebrow{color:var(--accent);letter-spacing:.15em;font-size:.8rem;font-weight:700}.cta,button{background:var(--accent);color:#0b1220;border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer;text-decoration:none}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}.card,article{background:var(--panel);border:1px solid #2b4059;border-radius:14px;padding:22px}.card h3{margin:4px 0}.card a{font-weight:600}article{margin:20px 0;scroll-margin-top:20px}pre{overflow:auto;background:#080f1c;border-radius:8px;padding:18px;color:#b8e7fb;line-height:1.5}button.copy{float:right;font-size:.8rem}footer{border-top:1px solid #263950}input{width:100%;padding:12px;background:#132238;color:white;border:1px solid #506783;border-radius:8px;font:inherit} :focus-visible{outline:3px solid #fff;outline-offset:3px}</style></head><body><header><strong>RJ / Azure Automation Academy</strong><nav><a href="#paths">Learning paths</a><a href="#labs">Labs</a><a href="#roadmap">Roadmap</a></nav></header><main><section class="hero"><div class="eyebrow">INDEPENDENT ENGINEERING LEARNING HUB</div><h1>Learn automation.<br>Build with confidence.</h1><p>From your first line of code to secure, repeatable Azure infrastructure. Practical lessons for cloud and network engineers, with explanations, examples and safe exercises.</p><a class="cta" href="#paths">Start learning</a></section><section id="paths"><h2>Choose your learning path</h2><label for="search">Filter lessons</label><input id="search" type="search" placeholder="Try Terraform, Python or Ansible"><div class="grid" id="cards"><div class="card" data-search="azure cli your first azure session authenticate, select a subscription and inspect resources before making changes. az login
+az account list -o table
+az account set --subscription your_subscription_id
+az group list -o table read-only after login and subscription selection. never publish subscription identifiers or credentials."><span class="eyebrow">FOUNDATIONS / 01</span><h3>Azure CLI</h3><p>Your first Azure session</p><a href="#lesson-0">Open lesson</a></div><div class="card" data-search="terraform your first infrastructure declaration terraform describes desired state. start with a local resource before deploying to azure. terraform {
+  required_providers {
+    local = {
+      source = "hashicorp/local"
+    }
+  }
+}
+resource "local_file" "example" {
+  filename = "hello.txt"
+  content  = "hello, automation!"
+} save as main.tf. run terraform init, terraform fmt, terraform validate and terraform plan. apply only if you accept the local file change."><span class="eyebrow">FOUNDATIONS / 02</span><h3>Terraform</h3><p>Your first infrastructure declaration</p><a href="#lesson-1">Open lesson</a></div><div class="card" data-search="ansible your first playbook ansible executes tasks against an inventory. start locally without cloud credentials. ---
+- name: learn ansible
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: print a message
+      ansible.builtin.debug:
+        msg: hello, automation! save as hello.yml and run ansible-playbook -i localhost, hello.yml. the trailing comma makes the inventory an inline host list."><span class="eyebrow">FOUNDATIONS / 03</span><h3>Ansible</h3><p>Your first playbook</p><a href="#lesson-2">Open lesson</a></div><div class="card" data-search="python read a json configuration python helps automate repetitive tasks and consume azure api responses. import json
+
+config = json.loads('{"region": "uksouth", "environment": "lab"}')
+print(config["region"]) save as example.py and run python example.py. no cloud resources are created."><span class="eyebrow">FOUNDATIONS / 04</span><h3>Python</h3><p>Read a JSON configuration</p><a href="#lesson-3">Open lesson</a></div><div class="card" data-search="powershell inspect azure resources use az powershell to inspect resource groups in the active subscription. connect-azaccount
+get-azcontext
+get-azresourcegroup | select-object resourcegroupname, location install the az module first. confirm the active subscription before running commands."><span class="eyebrow">FOUNDATIONS / 05</span><h3>PowerShell</h3><p>Inspect Azure resources</p><a href="#lesson-4">Open lesson</a></div><div class="card" data-search="bicep declare a resource group bicep is azure-native infrastructure as code. this example targets subscription scope. targetscope = 'subscription'
+param location string = 'uksouth'
+resource rg 'microsoft.resources/resourcegroups@2024-03-01' = {
+  name: 'rg-automation-lab'
+  location: location
+} save as main.bicep. run az bicep build --file main.bicep to compile locally. review subscription-scope what-if before deployment. resource groups may contain billable resources."><span class="eyebrow">FOUNDATIONS / 06</span><h3>Bicep</h3><p>Declare a resource group</p><a href="#lesson-5">Open lesson</a></div><div class="card" data-search="git &amp; ci/cd validate before deployment a pipeline should check formatting and syntax before infrastructure changes. terraform fmt -check -recursive
+terraform init -backend=false
+terraform validate run these in the directory containing terraform configuration. a production pipeline should use pinned dependencies, federated identity, protected environments and approvals."><span class="eyebrow">FOUNDATIONS / 07</span><h3>Git & CI/CD</h3><p>Validate before deployment</p><a href="#lesson-6">Open lesson</a></div></div><p id="empty" hidden>No matching lessons.</p></section><section id="labs"><h2>Hands-on starter labs</h2><p>Examples are educational, not production-ready. Use a dedicated sandbox and review costs, permissions and cleanup before deploying cloud resources.</p><article id="lesson-0"><div class="eyebrow">Azure CLI / BEGINNER</div><h2>Your first Azure session</h2><p>Authenticate, select a subscription and inspect resources before making changes.</p><button class="copy" type="button">Copy code</button><pre><code>az login
+az account list -o table
+az account set --subscription YOUR_SUBSCRIPTION_ID
+az group list -o table</code></pre><p><strong>Try it:</strong> Read-only after login and subscription selection. Never publish subscription identifiers or credentials.</p></article><article id="lesson-1"><div class="eyebrow">Terraform / BEGINNER</div><h2>Your first infrastructure declaration</h2><p>Terraform describes desired state. Start with a local resource before deploying to Azure.</p><button class="copy" type="button">Copy code</button><pre><code>terraform {
+  required_providers {
+    local = {
+      source = "hashicorp/local"
+    }
+  }
+}
+resource "local_file" "example" {
+  filename = "hello.txt"
+  content  = "Hello, automation!"
+}</code></pre><p><strong>Try it:</strong> Save as main.tf. Run terraform init, terraform fmt, terraform validate and terraform plan. Apply only if you accept the local file change.</p></article><article id="lesson-2"><div class="eyebrow">Ansible / BEGINNER</div><h2>Your first playbook</h2><p>Ansible executes tasks against an inventory. Start locally without cloud credentials.</p><button class="copy" type="button">Copy code</button><pre><code>---
+- name: Learn Ansible
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Print a message
+      ansible.builtin.debug:
+        msg: Hello, automation!</code></pre><p><strong>Try it:</strong> Save as hello.yml and run ansible-playbook -i localhost, hello.yml. The trailing comma makes the inventory an inline host list.</p></article><article id="lesson-3"><div class="eyebrow">Python / BEGINNER</div><h2>Read a JSON configuration</h2><p>Python helps automate repetitive tasks and consume Azure API responses.</p><button class="copy" type="button">Copy code</button><pre><code>import json
+
+config = json.loads('{"region": "uksouth", "environment": "lab"}')
+print(config["region"])</code></pre><p><strong>Try it:</strong> Save as example.py and run python example.py. No cloud resources are created.</p></article><article id="lesson-4"><div class="eyebrow">PowerShell / BEGINNER</div><h2>Inspect Azure resources</h2><p>Use Az PowerShell to inspect resource groups in the active subscription.</p><button class="copy" type="button">Copy code</button><pre><code>Connect-AzAccount
+Get-AzContext
+Get-AzResourceGroup | Select-Object ResourceGroupName, Location</code></pre><p><strong>Try it:</strong> Install the Az module first. Confirm the active subscription before running commands.</p></article><article id="lesson-5"><div class="eyebrow">Bicep / BEGINNER</div><h2>Declare a resource group</h2><p>Bicep is Azure-native infrastructure as code. This example targets subscription scope.</p><button class="copy" type="button">Copy code</button><pre><code>targetScope = 'subscription'
+param location string = 'uksouth'
+resource rg 'Microsoft.Resources/resourceGroups@2024-03-01' = {
+  name: 'rg-automation-lab'
+  location: location
+}</code></pre><p><strong>Try it:</strong> Save as main.bicep. Run az bicep build --file main.bicep to compile locally. Review subscription-scope what-if before deployment. Resource groups may contain billable resources.</p></article><article id="lesson-6"><div class="eyebrow">Git & CI/CD / BEGINNER</div><h2>Validate before deployment</h2><p>A pipeline should check formatting and syntax before infrastructure changes.</p><button class="copy" type="button">Copy code</button><pre><code>terraform fmt -check -recursive
+terraform init -backend=false
+terraform validate</code></pre><p><strong>Try it:</strong> Run these in the directory containing Terraform configuration. A production pipeline should use pinned dependencies, federated identity, protected environments and approvals.</p></article></section><section id="roadmap"><h2>Beyond the basics</h2><div class="grid"><div class="card"><span class="eyebrow">PLANNED</span><h3>Azure networking and identity</h3></div><div class="card"><span class="eyebrow">PLANNED</span><h3>Terraform modules and remote state</h3></div><div class="card"><span class="eyebrow">PLANNED</span><h3>Ansible Azure inventory and roles</h3></div><div class="card"><span class="eyebrow">PLANNED</span><h3>Python Azure SDK and APIs</h3></div><div class="card"><span class="eyebrow">PLANNED</span><h3>CI/CD with workload identity</h3></div><div class="card"><span class="eyebrow">PLANNED</span><h3>Enterprise landing zones and governance</h3></div></div></section></main><footer><p>Rohit Joshi · Independent educational project. Not affiliated with Microsoft. <a href="https://github.com/rohitj28">GitHub</a></p><p>Official references: <a href="https://learn.microsoft.com/azure/">Azure</a> · <a href="https://developer.hashicorp.com/terraform">Terraform</a> · <a href="https://docs.ansible.com/">Ansible</a></p></footer><script>const search=document.querySelector('#search');search.addEventListener('input',()=>{let n=0;document.querySelectorAll('[data-search]').forEach(c=>{c.hidden=!c.dataset.search.includes(search.value.trim().toLowerCase());if(!c.hidden)n++});document.querySelector('#empty').hidden=n!==0});document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.innerText);b.textContent='Copied'}catch{b.textContent='Select code to copy'}}));</script></body></html>
