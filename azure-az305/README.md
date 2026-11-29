@@ -1,12 +1,17 @@
-# Azure Solutions Architect portfolio
+# Azure Architecture & Infrastructure Engineering
 
-AI-assisted learning labs aligned with AZ-305; not production deployment claims.
+A public technical reference collection for cloud architects and infrastructure engineers, covering enterprise Azure architecture, reusable infrastructure as code, security and operational automation. Maintained with AI assistance; examples are not claims of production deployment.
+
+## Reference implementations
+- [Reusable Azure modules](terraform/modules/README.md): virtual networks, subnet security, inspection routing, Log Analytics and managed identity.
+- [Private compute](terraform/compute/README.md): Linux virtual machine reference and compute design considerations.
+- [Operational automation](automation/): PowerShell, Bash and Python infrastructure utilities.
+
+## Engineering standards
+Terraform >= 1.7 and AzureRM 4.x for new modules. Prefer private connectivity, explicit egress, least privilege, encrypted remote state and documented design tradeoffs. Provider versions should be locked in consuming roots. Review regional availability, costs, effective routes and access before deployment.
+
+## Validation and safe use
+Current examples are reference code; provider-schema validation and deployment testing have not been performed. Use a dedicated authorised sandbox, review plans, and never commit credentials or state. No resources are deployed by this repository alone.
 
 ## Roadmap
-- Azure Windows and Linux virtual machines using Terraform
-- Hub-and-spoke networking and private connectivity
-- Identity, governance and monitoring
-- Resilience, backup and disaster recovery
-
-## Safety
-Use a dedicated sandbox subscription. Review plans and costs before deployment. Never commit credentials or Terraform state. Examples are not production-certified. No resources are deployed by this repository alone.
+Windows compute, hub-and-spoke composition, landing zones, policy, private endpoints, resilience and CI validation.
