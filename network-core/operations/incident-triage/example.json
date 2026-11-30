@@ -1,0 +1,17 @@
+{
+  "critical_service_down": false,
+  "sites": [
+    {
+      "id": "A",
+      "state": "down"
+    },
+    {
+      "id": "B",
+      "state": "down"
+    },
+    {
+      "id": "C",
+      "state": "down"
+    }
+  ]
+}
