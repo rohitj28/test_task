@@ -6,7 +6,8 @@ Public engineering references for infrastructure architects and network engineer
 - [Routing and segmentation design, verification and rollback](docs/routing-and-segmentation.md)
 - [Cisco IOS-XE](cisco/ios-xe): access switching, OSPF and BGP prefix controls
 - [Cisco NX-OS](cisco/nx-os): tenant VRF and SVI
-- [FortiGate](fortigate): address objects
+- [FortiGate policy lifecycle assurance](fortigate/policy-assurance): ordered IPv4 policy shadowing, redundancy and overlap analysis; regression tests supplied, execution pending.
+  - [FortiGate configuration primitives](fortigate): address objects supporting policy lifecycle workflows; not a standalone architecture.
 - [Juniper SRX](juniper/srx): scoped security policy
 - [Ansible](ansible): read-only Cisco inventory
 - [Python](python): offline exact-prefix policy checking and unit tests
