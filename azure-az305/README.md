@@ -5,6 +5,8 @@ A public technical reference collection for cloud architects and infrastructure 
 ## Flagship engineering references
 - [Inspected hybrid hub-and-spoke route assurance](reference-architectures/inspected-hub-spoke/): architecture, route bypass analysis, offline Python tests and change rollback. Six offline tests passed; Azure validation pending.
 
+- [Private DNS resolution assurance](reference-architectures/private-dns-assurance/): synthetic hybrid DNS probes, failure classification and rollback; regression tests supplied, execution pending.
+
 ## Reference implementations
 - [Reusable Azure modules](terraform/modules/README.md): virtual networks, subnet security, inspection routing, Log Analytics and managed identity.
 - [Private compute](terraform/compute/README.md): Linux virtual machine reference and compute design considerations.
