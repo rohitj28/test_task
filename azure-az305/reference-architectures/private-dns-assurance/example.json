@@ -1,0 +1,24 @@
+{
+  "endpoints": [
+    {
+      "fqdn": "app.example.test",
+      "ip": "10.2.0.4",
+      "clients": [
+        "spoke",
+        "onprem"
+      ]
+    }
+  ],
+  "observations": {
+    "spoke": {
+      "app.example.test": [
+        "10.2.0.4"
+      ]
+    },
+    "onprem": {
+      "app.example.test": [
+        "192.0.2.1"
+      ]
+    }
+  }
+}
