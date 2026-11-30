@@ -1,0 +1,12 @@
+// AI-assisted synthetic reference; run in a KQL environment.
+// Fixed clock for reproducibility; replace fixture only after schema review.
+let AsOf = datetime(2026-01-01T12:05:00Z);
+let Expected = datatable(ResourceId:string)["vm-demo","db-demo"];
+let Probes = datatable(ResourceId:string, ObservedAt:datetime, State:string)
+["vm-demo", datetime(2026-01-01T12:00:00Z), "healthy"];
+Expected
+| join kind=leftouter (Probes | summarize arg_max(ObservedAt, State) by ResourceId) on ResourceId
+| extend Status = case(isnull(ObservedAt), "missing",
+    ObservedAt > AsOf, "invalid-future",
+    AsOf - ObservedAt > 15m, "stale", State)
+| project ResourceId, ObservedAt, Status
