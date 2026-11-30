@@ -12,5 +12,7 @@ Public engineering references for infrastructure architects and network engineer
 - [Ansible](ansible): read-only Cisco inventory
 - [Python](python): offline exact-prefix policy checking and unit tests
 
+- [Offline major incident triage](operations/incident-triage): P1/P2 candidate classification, restoration gating and incident communications runbook; tests supplied, execution pending.
+
 ## Engineering assurance
 AI-assisted reference implementations using synthetic topologies. Device validation and Python test execution pending. Platform versions are design targets, not certified compatibility. Review prerequisites, security controls, change approval and rollback before any use. No production configurations, credentials or live device access. MPLS, Meraki and additional automation are planned coverage.
