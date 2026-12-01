@@ -1,0 +1,60 @@
+{
+  "objects": {
+    "a": "192.0.2.0/25",
+    "b": "192.0.2.128/25",
+    "target": "198.51.100.0/24"
+  },
+  "groups": {
+    "all": [
+      "a",
+      "nested"
+    ],
+    "nested": [
+      "b"
+    ]
+  },
+  "rules": [
+    {
+      "id": 10,
+      "enabled": true,
+      "src": [
+        "a"
+      ],
+      "dst": [
+        "target"
+      ],
+      "action": "accept",
+      "ingress": "lan",
+      "egress": "wan",
+      "service": "https"
+    },
+    {
+      "id": 20,
+      "enabled": true,
+      "src": [
+        "b"
+      ],
+      "dst": [
+        "target"
+      ],
+      "action": "accept",
+      "ingress": "lan",
+      "egress": "wan",
+      "service": "https"
+    },
+    {
+      "id": 30,
+      "enabled": true,
+      "src": [
+        "all"
+      ],
+      "dst": [
+        "target"
+      ],
+      "action": "deny",
+      "ingress": "lan",
+      "egress": "wan",
+      "service": "https"
+    }
+  ]
+}
