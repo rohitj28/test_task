@@ -1,0 +1,8 @@
+// AI-assisted reference; resource-specific Azure Firewall diagnostic tables.
+// Validate schema and scope to the intended firewall before use.
+AZFWNetworkRule
+| where TimeGenerated > ago(5m)
+| where SourceIp == "192.0.2.1" and DestinationIp == "198.51.100.2"
+| where DestinationPort == 443 and Protocol =~ "TCP"
+| project TimeGenerated, SourceIp, DestinationIp, DestinationPort, Protocol, Action, Rule
+| order by TimeGenerated desc
