@@ -21,5 +21,19 @@ class FixtureTests(unittest.TestCase):
         s = self.load("healthy.json")
         s["probes"]["dns"] = 1
         self.assertIn("dns: restoration unverified", assess(s)["blockers"])
+    def test_stale_probe(self):
+        s = self.load("healthy.json")
+        s["probes"]["vpn"]["age_seconds"] = 121
+        self.assertIn("vpn: missing or stale telemetry", assess(s)["blockers"])
+    def test_malformed_snapshot(self):
+        self.assertFalse(assess(None)["restored"])
+    def test_malformed_link(self):
+        s = self.load("healthy.json")
+        s["links"]["wan2"] = None
+        self.assertFalse(assess(s)["restored"])
+    def test_malformed_probes(self):
+        s = self.load("healthy.json")
+        s["probes"] = []
+        self.assertFalse(assess(s)["restored"])
 if __name__ == "__main__":
     unittest.main()
