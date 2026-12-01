@@ -1,0 +1,18 @@
+{
+  "links": {
+    "wan1": {
+      "state": "up",
+      "age_seconds": 10
+    },
+    "wan2": {
+      "state": "up",
+      "age_seconds": 10
+    }
+  },
+  "active": "wan2",
+  "probes": {
+    "dns": true,
+    "application": true,
+    "vpn": true
+  }
+}
