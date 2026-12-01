@@ -20,3 +20,6 @@ Current examples are reference code; provider-schema validation and deployment t
 
 ## Roadmap
 Windows compute, hub-and-spoke composition, landing zones, policy, private endpoints, resilience and CI validation.
+
+## Operational assurance
+- [BAU health and inventory reconciliation](operations/health-assurance/): offline Python recovery gate, synthetic KQL freshness query, regression tests and incident case study. Execution pending.
