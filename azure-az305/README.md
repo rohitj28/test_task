@@ -31,3 +31,5 @@ Windows compute, hub-and-spoke composition, landing zones, policy, private endpo
 - [Incident communications evidence gate](operations/incident-reporting/): executive update deadlines, restoration evidence and synthetic DNS incident runbook; runtime validation pending.
 
 - [Azure Firewall flow evidence triage](operations/firewall-diagnostics/): scoped network-rule diagnostics, offline Python classifier, KQL and incident runbook; runtime validation pending.
+
+- [Landing zone governance evidence gate](reference-architectures/landing-zone-assurance/): subscription placement, policy, audit export and standing privilege checks; seven regression cases supplied, execution pending.
