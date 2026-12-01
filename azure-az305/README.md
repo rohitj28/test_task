@@ -29,3 +29,5 @@ Windows compute, hub-and-spoke composition, landing zones, policy, private endpo
 - [Service availability evidence assurance](operations/sla-assurance/): overlap-safe outage accounting, evidence completeness gate and incident runbook; regression execution pending.
 
 - [Incident communications evidence gate](operations/incident-reporting/): executive update deadlines, restoration evidence and synthetic DNS incident runbook; runtime validation pending.
+
+- [Azure Firewall flow evidence triage](operations/firewall-diagnostics/): scoped network-rule diagnostics, offline Python classifier, KQL and incident runbook; runtime validation pending.
