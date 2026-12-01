@@ -1,0 +1,14 @@
+# Incident communications evidence gate
+
+AI-assisted reference work; synthetic data only. Maturity: implemented, runtime validation pending. Python 3.11+, standard library. No Azure credentials or network calls.
+
+```mermaid
+flowchart LR
+ A[Incident snapshot] --> B[Chronology and evidence checks]
+ B --> C[JSON executive update]
+ C --> D[Human incident commander review]
+```
+
+Run from this directory: `python report.py example.json` and `python -m unittest -v`. The JSON output includes elapsed minutes, overdue update flag, service impact, owner, next action and missing restoration evidence. Invalid input exits 2. A restoration candidate is not closure authorization. Evidence flags are assertions supplied by operators, not independently verified telemetry. Priority is supplied by the incident commander, not inferred. No SLA compliance claim is made. Rollback: revert the code commit and retain the original incident record. Never put customer data in this repository.
+
+See [runbook](RUNBOOK.md) for the synthetic incident exercise.
