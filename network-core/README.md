@@ -21,5 +21,7 @@ Public engineering references for infrastructure architects and network engineer
 
 - [Nexus vPC migration assurance](cisco/nx-os/vpc-assurance): offline peer health and VLAN intent checks; regression execution pending.
 
+- [Meraki SD-WAN restoration assurance](meraki/sdwan-assurance): offline dual-WAN and fresh application probe verification; regression execution pending.
+
 ## Engineering assurance
 AI-assisted reference implementations using synthetic topologies. Device validation and Python test execution pending. Platform versions are design targets, not certified compatibility. Review prerequisites, security controls, change approval and rollback before any use. No production configurations, credentials or live device access. Live Meraki integration and additional automation are planned coverage.
