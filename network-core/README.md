@@ -7,6 +7,8 @@ Public engineering references for infrastructure architects and network engineer
 - [Cisco IOS-XE](cisco/ios-xe): access switching, OSPF and BGP prefix controls
 - [Cisco NX-OS](cisco/nx-os): tenant VRF and SVI
 - [FortiGate policy lifecycle assurance](fortigate/policy-assurance): ordered IPv4 policy shadowing, redundancy and overlap analysis; regression tests supplied, execution pending.
+  - [Collective shadowing](fortigate/policy-assurance/COLLECTIVE.md): first-match coverage.
+  - [Named address and nested group assurance](fortigate/policy-assurance/OBJECTS.md): bounded resolution and collective coverage; runtime validation pending.
   - [FortiGate configuration primitives](fortigate): address objects supporting policy lifecycle workflows; not a standalone architecture.
 - [Juniper SRX](juniper/srx): scoped security policy
 - [Ansible](ansible): read-only Cisco inventory
