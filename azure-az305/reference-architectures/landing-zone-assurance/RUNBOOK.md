@@ -11,3 +11,7 @@ AI-assisted reference, no live infrastructure. Scenario: demo-b is moved outside
 7. Executive update: affected scope, confirmed impact, containment, next decision and next update time. Record SLA timestamps, evidence links, handover owner and RCA actions.
 
 Failure modes: incomplete inventory, delayed policy evaluation, stale role exports, inherited access and false confidence from normalized booleans. Keep incident open until independently verified.
+
+## Freshness gate operational decision
+
+Use the freshness wrapper with a trusted review timestamp. A stale or future observation blocks CAB readiness and incident closure; request a new export, verify clock synchronization and retain the original evidence. Do not alter timestamps to obtain a pass. Escalate persistent collection failures to the monitoring owner and record next update time. No infrastructure rollback is performed by this offline tool; revert the code change through a normal reviewed commit if required.
