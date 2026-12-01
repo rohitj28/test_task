@@ -14,5 +14,8 @@ Public engineering references for infrastructure architects and network engineer
 
 - [Offline major incident triage](operations/incident-triage): P1/P2 candidate classification, restoration gating and incident communications runbook; tests supplied, execution pending.
 
+- [MPLS VRF isolation](routing/vrf-isolation): offline route-target and prefix reconciliation; tests supplied, execution pending.
+- [WAN BAU health assurance](operations/wan-health): link inventory, telemetry freshness and restoration gating; tests supplied, execution pending.
+
 ## Engineering assurance
-AI-assisted reference implementations using synthetic topologies. Device validation and Python test execution pending. Platform versions are design targets, not certified compatibility. Review prerequisites, security controls, change approval and rollback before any use. No production configurations, credentials or live device access. MPLS, Meraki and additional automation are planned coverage.
+AI-assisted reference implementations using synthetic topologies. Device validation and Python test execution pending. Platform versions are design targets, not certified compatibility. Review prerequisites, security controls, change approval and rollback before any use. No production configurations, credentials or live device access. Live Meraki integration and additional automation are planned coverage.
