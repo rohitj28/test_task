@@ -11,8 +11,17 @@
   },
   "active": "wan2",
   "probes": {
-    "dns": true,
-    "application": true,
-    "vpn": true
+    "dns": {
+      "passed": true,
+      "age_seconds": 10
+    },
+    "application": {
+      "passed": true,
+      "age_seconds": 10
+    },
+    "vpn": {
+      "passed": true,
+      "age_seconds": 10
+    }
   }
 }
