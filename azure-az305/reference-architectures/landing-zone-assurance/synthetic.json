@@ -1,0 +1,23 @@
+{
+  "required_management_group": "corp",
+  "expected_subscriptions": [
+    "demo-a",
+    "demo-b"
+  ],
+  "subscriptions": [
+    {
+      "id": "demo-a",
+      "management_group": "corp",
+      "policy_compliant": true,
+      "activity_log_export": true,
+      "standing_owner": false
+    },
+    {
+      "id": "demo-b",
+      "management_group": "sandbox",
+      "policy_compliant": false,
+      "activity_log_export": false,
+      "standing_owner": true
+    }
+  ]
+}
