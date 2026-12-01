@@ -3,9 +3,20 @@ import json
 import sys
 
 def assess(inventory):
+    if not isinstance(inventory, dict):
+        raise ValueError('inventory must be an object')
+    expected = inventory['expected_subscriptions']
+    if not isinstance(expected, list) or not expected or any(not isinstance(x, str) or not x.strip() for x in expected) or len(set(expected)) != len(expected):
+        raise ValueError('expected subscriptions must be unique nonempty strings')
+    if not isinstance(inventory['required_management_group'], str) or not inventory['required_management_group'].strip():
+        raise ValueError('required management group must be nonempty')
+    if not isinstance(inventory['subscriptions'], list):
+        raise ValueError('subscriptions must be a list')
     findings = []
     seen = set()
     for sub in inventory["subscriptions"]:
+        if not isinstance(sub, dict) or not isinstance(sub.get("id"), str) or not sub["id"].strip():
+            raise ValueError("invalid subscription record")
         sid = sub["id"]
         if sid in seen:
             raise ValueError("duplicate subscription: " + sid)
