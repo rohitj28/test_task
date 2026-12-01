@@ -1,0 +1,30 @@
+{
+  "expected_vlans": [
+    100,
+    200
+  ],
+  "peers": [
+    {
+      "name": "leaf-a",
+      "role": "primary",
+      "peer_link_up": true,
+      "keepalive_up": true,
+      "consistency_ok": true,
+      "vlans": [
+        100,
+        200
+      ]
+    },
+    {
+      "name": "leaf-b",
+      "role": "secondary",
+      "peer_link_up": true,
+      "keepalive_up": true,
+      "consistency_ok": true,
+      "vlans": [
+        100,
+        200
+      ]
+    }
+  ]
+}
