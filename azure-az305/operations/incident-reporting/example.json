@@ -1,0 +1,15 @@
+{
+  "as_of": "2026-01-01T12:30:00Z",
+  "opened": "2026-01-01T12:00:00Z",
+  "next_update": "2026-01-01T12:30:00Z",
+  "priority": "P1",
+  "service": "Synthetic order API",
+  "impact": "Requests failing in test region",
+  "owner": "Incident commander A",
+  "next_action": "Validate private DNS and application probe",
+  "verification": {
+    "telemetry": true,
+    "service_probe": false,
+    "owner_approval": false
+  }
+}
