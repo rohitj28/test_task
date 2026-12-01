@@ -1,0 +1,11 @@
+// AI-assisted synthetic fixture; no workspace access or runtime validation.
+let AsOf = datetime(2026-12-01T01:00:00Z);
+datatable(AlertId:string, Service:string, Signal:string, ObservedAt:datetime)
+[
+ "a", "checkout", "availability", datetime(2026-12-01T00:50:00Z),
+ "b", "checkout", "dependency", datetime(2026-12-01T00:52:00Z)
+]
+| where ObservedAt between ((AsOf - 30m) .. AsOf)
+| summarize AlertIds=make_set(AlertId), Signals=make_set(Signal), AvailabilityCount=countif(Signal == "availability") by Service
+| extend ReviewRequired=AvailabilityCount > 0
+// Demonstration only: unlike Python, this query does not reject conflicting IDs.
