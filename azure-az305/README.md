@@ -23,3 +23,5 @@ Windows compute, hub-and-spoke composition, landing zones, policy, private endpo
 
 ## Operational assurance
 - [BAU health and inventory reconciliation](operations/health-assurance/): offline Python recovery gate, synthetic KQL freshness query, regression tests and incident case study. Execution pending.
+
+- [Alert correlation and incident command](operations/alert-correlation/): offline service grouping, synthetic KQL and operational case study; regression execution pending.
