@@ -1,0 +1,14 @@
+# Synthetic private DNS incident exercise
+
+AI-assisted reference, not a real incident. A test order API loses access to a private endpoint following a DNS change. Monitoring recovers before application probes succeed.
+
+1. BAU: compare expected private DNS resolution and application probes from each network segment; record UTC timestamps and telemetry freshness.
+2. Triage: incident commander assesses business impact against local P1/P2 policy; assign technical lead, communications owner and supplier liaison.
+3. Correlate DNS changes and application failures without assuming causation. Escalate to DNS and application owners; request supplier ticket and next update.
+4. Publish the report after human review; include impact, owner, next action and update deadline. Do not expose credentials or customer identifiers.
+5. Emergency CAB: record proposed rollback, approver, risk and verification plan. Restore approved DNS configuration only in an authorized environment.
+6. Verify resolution, application transaction and monitoring independently; obtain service-owner approval. Missing evidence blocks closure.
+7. Handover: retain timeline, supplier references, outstanding risks and next update. Calculate SLA separately using approved outage intervals and contract definitions.
+8. RCA: distinguish confirmed cause from hypotheses; assign corrective actions and due dates. Review DNS change tests and monitoring coverage.
+
+Expected sample output: 30 elapsed minutes, update due, investigating, missing service_probe and owner_approval. No deployment or live incident actions are performed.
