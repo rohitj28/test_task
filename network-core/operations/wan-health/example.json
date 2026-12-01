@@ -1,0 +1,14 @@
+{
+  "now": "2026-01-01T12:00:00+00:00",
+  "expected": [
+    "wan-a",
+    "wan-b"
+  ],
+  "observations": [
+    {
+      "link": "wan-a",
+      "state": "up",
+      "timestamp": "2026-01-01T11:59:00+00:00"
+    }
+  ]
+}
