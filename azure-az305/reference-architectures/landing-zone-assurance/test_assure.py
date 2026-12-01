@@ -34,5 +34,20 @@ class GovernanceTests(unittest.TestCase):
         self.data["subscriptions"].append(dict(self.data["subscriptions"][0], id="other"))
         self.assertFalse(assess(self.data)["ready"])
 
+    def test_duplicate_expected(self):
+        self.data["expected_subscriptions"] *= 2
+        with self.assertRaises(ValueError):
+            assess(self.data)
+
+    def test_invalid_id(self):
+        self.data["subscriptions"][0]["id"] = 42
+        with self.assertRaises(ValueError):
+            assess(self.data)
+
+    def test_invalid_group(self):
+        self.data["required_management_group"] = ""
+        with self.assertRaises(ValueError):
+            assess(self.data)
+
 if __name__ == "__main__":
     unittest.main()
