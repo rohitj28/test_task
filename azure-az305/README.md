@@ -27,3 +27,5 @@ Windows compute, hub-and-spoke composition, landing zones, policy, private endpo
 - [Alert correlation and incident command](operations/alert-correlation/): offline service grouping, synthetic KQL and operational case study; regression execution pending.
 
 - [Service availability evidence assurance](operations/sla-assurance/): overlap-safe outage accounting, evidence completeness gate and incident runbook; regression execution pending.
+
+- [Incident communications evidence gate](operations/incident-reporting/): executive update deadlines, restoration evidence and synthetic DNS incident runbook; runtime validation pending.
