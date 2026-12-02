@@ -25,6 +25,8 @@ Public engineering references for infrastructure architects and network engineer
 
 - [Executive incident reporting and closure review](operations/incident-triage/EXECUTIVE.md): communication ownership, supplier ticket validation and restoration attestations; regression execution pending.
 
+- [Timestamped restoration evidence](operations/incident-triage/restoration_freshness.py): offline application, routing, redundancy and service-owner freshness gate; [eight regression cases](operations/incident-triage/test_restoration_freshness.py) supplied, execution pending. Passing evidence is not closure approval.
+
 ## Engineering assurance
 AI-assisted reference implementations using synthetic topologies. Device validation and Python test execution pending. Platform versions are design targets, not certified compatibility. Review prerequisites, security controls, change approval and rollback before any use. No production configurations, credentials or live device access. Live Meraki integration and additional automation are planned coverage.
 
