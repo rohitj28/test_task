@@ -28,3 +28,16 @@ class SummaryTests(unittest.TestCase):
         self.assertFalse(summarize(data)["closure_review_candidate"])
     def test_approval_always_required(self):
         self.assertTrue(summarize(fixture())["human_approval_required"])
+    def test_numeric_owner(self):
+        data = fixture()
+        data["owners"]["commander"] = 123
+        self.assertIn("missing owner: commander", summarize(data)["communication_blockers"])
+    def test_blank_supplier_ticket(self):
+        data = fixture()
+        data.update(supplier_required=True, supplier_ticket=" ")
+        self.assertIn("supplier ticket missing", summarize(data)["communication_blockers"])
+    def test_invalid_evidence_container(self):
+        data = fixture()
+        data["restoration_evidence"] = []
+        with self.assertRaises(ValueError):
+            summarize(data)
