@@ -1,0 +1,22 @@
+{
+  "priority": "P1",
+  "opened": "2026-01-01T10:00:00Z",
+  "as_of": "2026-01-01T10:10:00Z",
+  "owners": {
+    "commander": "Synthetic A",
+    "technical": "Synthetic B",
+    "communications": "Synthetic C",
+    "supplier": "Synthetic D"
+  },
+  "supplier_required": false,
+  "confirmed_impact": "Synthetic site outage",
+  "next_action": "Verify backup path",
+  "unknowns": "Root cause unconfirmed",
+  "restoration_evidence": {
+    "application": true,
+    "routing": true,
+    "redundancy": false,
+    "observation_window": true,
+    "service_owner": false
+  }
+}
