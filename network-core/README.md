@@ -27,3 +27,5 @@ Public engineering references for infrastructure architects and network engineer
 AI-assisted reference implementations using synthetic topologies. Device validation and Python test execution pending. Platform versions are design targets, not certified compatibility. Review prerequisites, security controls, change approval and rollback before any use. No production configurations, credentials or live device access. Live Meraki integration and additional automation are planned coverage.
 
 - [Incident SLA clock and contractual review](meraki/sdwan-assurance/SLA.md): offline elapsed time, approved pause union and breach reporting; six local unit cases passed, live validation pending.
+
+- [Meraki service continuity](meraki/sdwan-assurance/SERVICE-STATE.md) and [sustained restoration](meraki/sdwan-assurance/STABILITY.md): distinguish service availability from resilience and human closure readiness; end-to-end regression cases supplied, execution pending.
