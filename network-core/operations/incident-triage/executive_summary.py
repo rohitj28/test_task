@@ -6,6 +6,8 @@ from communications import assess
 def summarize(record):
     result = assess(record)
     evidence = record.get("restoration_evidence", {})
+    if not isinstance(evidence, dict):
+        raise ValueError("restoration_evidence must be an object")
     checks = ("application", "routing", "redundancy", "observation_window", "service_owner")
     missing = [key for key in checks if evidence.get(key) is not True]
     return {
