@@ -23,6 +23,8 @@ Public engineering references for infrastructure architects and network engineer
 
 - [Meraki SD-WAN restoration assurance](meraki/sdwan-assurance): offline dual-WAN and fresh application probe verification; regression execution pending.
 
+- [Executive incident reporting and closure review](operations/incident-triage/EXECUTIVE.md): communication ownership, supplier ticket validation and restoration attestations; regression execution pending.
+
 ## Engineering assurance
 AI-assisted reference implementations using synthetic topologies. Device validation and Python test execution pending. Platform versions are design targets, not certified compatibility. Review prerequisites, security controls, change approval and rollback before any use. No production configurations, credentials or live device access. Live Meraki integration and additional automation are planned coverage.
 
