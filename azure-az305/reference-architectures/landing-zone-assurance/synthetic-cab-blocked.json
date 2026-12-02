@@ -1,0 +1,29 @@
+{
+  "governance": {
+    "required_management_group": "corp",
+    "expected_subscriptions": [
+      "demo-a"
+    ],
+    "subscriptions": [
+      {
+        "id": "demo-a",
+        "management_group": "corp",
+        "policy_compliant": true,
+        "activity_log_export": true,
+        "standing_owner": false,
+        "observed_at": "2026-12-01T12:00:00Z"
+      }
+    ]
+  },
+  "rbac": {
+    "demo-a": {
+      "target": "demo-a",
+      "observed_at": "2026-12-01T11:40:00Z",
+      "parents": {
+        "demo-a": "corp",
+        "corp": null
+      },
+      "assignments": []
+    }
+  }
+}
