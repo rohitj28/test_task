@@ -1,0 +1,35 @@
+{
+  "parents": {
+    "root": null,
+    "platform": "root",
+    "demo": "platform",
+    "sibling": "platform"
+  },
+  "target": "demo",
+  "assignments": [
+    {
+      "id": "demo-1",
+      "scope": "root",
+      "role": "Owner",
+      "state": "permanent"
+    },
+    {
+      "id": "demo-2",
+      "scope": "demo",
+      "role": "User Access Administrator",
+      "state": "eligible"
+    },
+    {
+      "id": "demo-3",
+      "scope": "sibling",
+      "role": "Owner",
+      "state": "permanent"
+    },
+    {
+      "id": "demo-4",
+      "scope": "platform",
+      "role": "Reader",
+      "state": "permanent"
+    }
+  ]
+}
