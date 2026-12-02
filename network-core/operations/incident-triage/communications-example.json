@@ -1,0 +1,16 @@
+{
+  "as_of": "2026-01-01T10:15:00Z",
+  "opened": "2026-01-01T10:00:00Z",
+  "priority": "P1",
+  "owners": {
+    "commander": "LAB-A",
+    "technical": "LAB-B",
+    "communications": "LAB-C",
+    "supplier": "LAB-D"
+  },
+  "supplier_required": true,
+  "supplier_ticket": "LAB-1",
+  "confirmed_impact": "Two synthetic sites unavailable",
+  "next_action": "Validate carrier restoration",
+  "unknowns": "Root cause unconfirmed"
+}
