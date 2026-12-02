@@ -1,0 +1,26 @@
+{
+  "required_management_group": "corp",
+  "expected_subscriptions": [
+    "demo"
+  ],
+  "subscriptions": [
+    {
+      "id": "demo",
+      "management_group": "corp",
+      "policy_compliant": true,
+      "activity_log_export": true,
+      "standing_owner": false,
+      "observed_at": "2026-12-02T01:00:00Z",
+      "exemption_inventory_complete": true,
+      "policy_exemptions": [
+        {
+          "id": "demo-ex",
+          "approved": true,
+          "ticket": "CAB-DEMO",
+          "category": "Waiver",
+          "expires_at": "2026-12-02T01:00:00Z"
+        }
+      ]
+    }
+  ]
+}
