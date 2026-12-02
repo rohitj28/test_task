@@ -15,3 +15,6 @@ Run python -m unittest -v test_stability from this directory. Eight cases isolat
 Synthetic P2: backup WAN sustains applications while primary circuit is repaired. After both links recover, collect fresh probes every minute for five minutes. Any failed probe resets the candidate window. Notify stakeholders that service is available but closure is pending resilience verification. Supplier owns circuit repair; incident commander owns closure and SLA evidence. Record timestamps and approved change references in the handover. If evidence fails, continue monitoring and escalate to the network lead. No device changes are performed; rollback code via an approved revert, and handle network rollback separately through CAB.
 
 Related: [service state](SERVICE-STATE.md), [SLA clock](SLA.md), [restoration assurance](README.md).
+
+## Integration regression
+Run `python -m unittest -v test_restoration_integration` to exercise real snapshot classification without mocks. Five cases supplied; execution pending. Each synthetic snapshot is independently loaded to avoid accidental shared-state mutation. A failed observation blocks closure even when subsequent observations recover.
