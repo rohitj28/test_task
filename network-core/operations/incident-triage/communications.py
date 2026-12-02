@@ -17,7 +17,10 @@ def assess(data):
         raise ValueError("invalid priority or incident chronology")
     cadence = timedelta(minutes={"P1": 15, "P2": 30}[priority])
     roles = ("commander", "technical", "communications", "supplier")
-    missing = [r for r in roles if not str(data.get("owners", {}).get(r) or "").strip()]
+    owners = data.get("owners", {})
+    if not isinstance(owners, dict):
+        raise ValueError("owners must be an object")
+    missing = [r for r in roles if not isinstance(owners.get(r), str) or not owners[r].strip()]
     last = timestamp(data["last_update"]) if data.get("last_update") else opened
     if not opened <= last <= now:
         raise ValueError("update outside incident chronology")
@@ -26,7 +29,7 @@ def assess(data):
     if type(supplier) is not bool:
         raise ValueError("supplier_required must be boolean")
     blockers = ["missing owner: " + r for r in missing]
-    if supplier and not data.get("supplier_ticket"):
+    if supplier and (not isinstance(data.get("supplier_ticket"), str) or not data["supplier_ticket"].strip()):
         blockers.append("supplier ticket missing")
     if now >= due:
         blockers.append("stakeholder update due")
