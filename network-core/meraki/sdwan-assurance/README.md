@@ -22,3 +22,6 @@ See [operational runbook](RUNBOOK.md). Rollback: no changes are made by this too
 
 ## Incident SLA reporting
 See [SLA clock](SLA.md) for offline elapsed and chargeable time calculation, six locally passed regression cases, and contractual review limitations. The original restoration suite remains execution pending.
+
+## Integrated restoration verification
+See [service continuity](SERVICE-STATE.md) and [stability gate](STABILITY.md). Run `python -m unittest -v test_restoration_integration` for five unmocked cases covering the full classifier chain, backup-only service, stale application evidence, missing DNS and human approval. Execution pending; no live validation.
