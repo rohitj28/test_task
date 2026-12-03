@@ -19,3 +19,13 @@ See [runbook](RUNBOOK.md) for evidence collection, escalation and rollback.
 ## Evidence freshness extension
 
 Run `python freshness.py synthetic-freshness.json 2026-12-01T12:00:00Z`. Expected: five findings, exit 1. The wrapper preserves baseline findings and rejects missing, malformed, future or older-than-900-second subscription timestamps. Eight additional regression cases supplied; runtime validation pending. The timestamp represents the normalized snapshot, not individual Azure control evaluation times. Use a trusted UTC clock for real evidence review. The baseline command remains available for learning only.
+
+## Independent RBAC hierarchy gate
+
+[Implementation](hierarchy_gate.py) | [Regression cases](test_hierarchy_gate.py) | [Synthetic evidence](synthetic-hierarchy.json)
+
+Maturity: implementation supplied; runtime validation pending. Run `python hierarchy_gate.py synthetic-hierarchy.json` (expected exit 1, inherited eligible Owner finding) and `python -m unittest -v test_hierarchy_gate` (five cases). Exit 2 blocks review for invalid or mismatched hierarchy. Exit 0 is not CAB approval.
+
+Approved topology must come from an independently controlled architecture inventory, not the same export as observed evidence. Both maps must cover the same normalized scope universe. This strict equality model intentionally blocks unexpected scopes, missing parents and reparenting. It does not prove assignment export completeness.
+
+For a mismatch, retain both snapshots, escalate to the identity/platform owner, suspend the change and reconcile the inventory through CAB. For emergency changes, record the incident commander, risk acceptance and next review time; never silently bypass the gate. Re-run against fresh evidence before restoration sign-off. Rollback is a reviewed revert of the code change, not a modification to Azure. This standalone preflight does not yet enforce the check inside cab_readiness.py.
