@@ -15,6 +15,7 @@ def fixture():
                 "standing_owner": False, "observed_at": NOW
             }]
         },
+        "approved_parents": {"demo-a": "corp", "corp": None},
         "rbac": {"demo-a": {
             "target": "demo-a", "observed_at": NOW,
             "parents": {"demo-a": "corp", "corp": None},
@@ -69,6 +70,26 @@ class CabTests(unittest.TestCase):
     def test_cycle(self):
         data = fixture()
         data["rbac"]["demo-a"]["parents"]["corp"] = "demo-a"
+        with self.assertRaises(ValueError):
+            readiness(data, NOW)
+
+    def test_missing_approved_inventory(self):
+        data = fixture()
+        del data["approved_parents"]
+        with self.assertRaises(KeyError):
+            readiness(data, NOW)
+
+    def test_hidden_ancestor(self):
+        data = fixture()
+        data["approved_parents"]["corp"] = "root"
+        data["approved_parents"]["root"] = None
+        with self.assertRaises(ValueError):
+            readiness(data, NOW)
+
+    def test_governance_hierarchy_disagreement(self):
+        data = fixture()
+        data["approved_parents"]["demo-a"] = None
+        data["rbac"]["demo-a"]["parents"]["demo-a"] = None
         with self.assertRaises(ValueError):
             readiness(data, NOW)
 
