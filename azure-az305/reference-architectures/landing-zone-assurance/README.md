@@ -28,4 +28,8 @@ Maturity: implementation supplied; runtime validation pending. Run `python hiera
 
 Approved topology must come from an independently controlled architecture inventory, not the same export as observed evidence. Both maps must cover the same normalized scope universe. This strict equality model intentionally blocks unexpected scopes, missing parents and reparenting. It does not prove assignment export completeness.
 
-For a mismatch, retain both snapshots, escalate to the identity/platform owner, suspend the change and reconcile the inventory through CAB. For emergency changes, record the incident commander, risk acceptance and next review time; never silently bypass the gate. Re-run against fresh evidence before restoration sign-off. Rollback is a reviewed revert of the code change, not a modification to Azure. This standalone preflight does not yet enforce the check inside cab_readiness.py.
+For a mismatch, retain both snapshots, escalate to the identity/platform owner, suspend the change and reconcile the inventory through CAB. For emergency changes, record the incident commander, risk acceptance and next review time; never silently bypass the gate. Re-run against fresh evidence before restoration sign-off. Rollback is a reviewed revert of the code change, not a modification to Azure. The integrated cab_readiness.py gate now enforces this check.
+
+## Integrated CAB gate
+
+Run `python cab_readiness.py synthetic-cab.json 2026-12-01T12:00:00Z`. Expected exit 1: inherited permanent Owner. Run `python -m unittest -v test_cab_readiness` for eleven test methods. Runtime validation pending. The mandatory top-level `approved_parents` map must come from independent architecture evidence; legacy inputs without it now exit 2. Exit 0 still requires human approval. See [synthetic CAB input](synthetic-cab.json).
