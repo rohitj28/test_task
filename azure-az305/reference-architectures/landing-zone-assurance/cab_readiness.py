@@ -3,6 +3,7 @@ import json
 import sys
 from freshness import gate, timestamp
 from rbac_assurance import assess
+from hierarchy_gate import reconcile
 
 def readiness(data, now, max_age=900):
     result = gate(data["governance"], now, max_age)
@@ -10,7 +11,11 @@ def readiness(data, now, max_age=900):
     expected = {s["id"] for s in data["governance"]["subscriptions"]}
     if not expected or set(inventories) != expected:
         raise ValueError("RBAC coverage must match subscription inventory")
+    approved = data["approved_parents"]
     for subscription, evidence in inventories.items():
+        reconcile(approved, evidence["parents"])
+        if approved.get(subscription) != next(s["management_group"] for s in data["governance"]["subscriptions"] if s["id"] == subscription):
+            raise ValueError("governance and approved hierarchy disagree")
         if evidence["target"] != subscription:
             raise ValueError("RBAC target mismatch")
         age = (timestamp(now) - timestamp(evidence["observed_at"])).total_seconds()
