@@ -15,3 +15,7 @@ Failure modes: incomplete inventory, delayed policy evaluation, stale role expor
 ## Freshness gate operational decision
 
 Use the freshness wrapper with a trusted review timestamp. A stale or future observation blocks CAB readiness and incident closure; request a new export, verify clock synchronization and retain the original evidence. Do not alter timestamps to obtain a pass. Escalate persistent collection failures to the monitoring owner and record next update time. No infrastructure rollback is performed by this offline tool; revert the code change through a normal reviewed commit if required.
+
+## Integrated CAB evidence handover
+
+Record approved topology revision, export owner, UTC collection time, subscription coverage and assignment export limitations. Exit 2 means invalid evidence: suspend readiness, assign platform and identity owners and request corrected independent snapshots. Exit 1 means modeled control failure: retain findings and escalate inherited privilege to security. Exit 0 permits human review only. For the synthetic inherited Owner case, verify the approved role removal and fresh assignment export before closure; record incident SLA timestamps, next executive update and named handover owner. Do not change live resources using this tool.
