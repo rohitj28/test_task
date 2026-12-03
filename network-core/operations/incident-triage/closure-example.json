@@ -1,0 +1,50 @@
+{
+  "as_of": "2026-01-01T12:00:00Z",
+  "opened": "2026-01-01T10:00:00Z",
+  "priority": "P1",
+  "last_update": "2026-01-01T11:55:00Z",
+  "owners": {
+    "commander": "role-a",
+    "technical": "role-b",
+    "communications": "role-c",
+    "supplier": "role-d"
+  },
+  "supplier_required": true,
+  "supplier_ticket": "SYN-001",
+  "confirmed_impact": "Synthetic service recovered",
+  "next_action": "Review evidence",
+  "unknowns": "Root cause under review",
+  "restoration_evidence": {
+    "application": true,
+    "routing": true,
+    "redundancy": true,
+    "observation_window": true,
+    "service_owner": true
+  },
+  "timestamped_restoration": {
+    "as_of": "2026-01-01T12:00:00Z",
+    "restored_at": "2026-01-01T11:30:00Z",
+    "evidence": {
+      "application": {
+        "passed": true,
+        "observed_at": "2026-01-01T11:55:00Z",
+        "reference": "synthetic-application"
+      },
+      "routing": {
+        "passed": true,
+        "observed_at": "2026-01-01T11:55:00Z",
+        "reference": "synthetic-routing"
+      },
+      "redundancy": {
+        "passed": true,
+        "observed_at": "2026-01-01T11:55:00Z",
+        "reference": "synthetic-redundancy"
+      },
+      "service_owner": {
+        "passed": true,
+        "observed_at": "2026-01-01T11:55:00Z",
+        "reference": "synthetic-service_owner"
+      }
+    }
+  }
+}
