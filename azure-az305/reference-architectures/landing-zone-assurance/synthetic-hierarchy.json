@@ -1,0 +1,21 @@
+{
+  "approved_parents": {
+    "sub": "mg",
+    "mg": null
+  },
+  "evidence": {
+    "parents": {
+      "sub": "mg",
+      "mg": null
+    },
+    "target": "sub",
+    "assignments": [
+      {
+        "id": "demo",
+        "scope": "mg",
+        "state": "eligible",
+        "role": "Owner"
+      }
+    ]
+  }
+}
