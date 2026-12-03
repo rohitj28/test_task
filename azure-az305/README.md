@@ -32,4 +32,7 @@ Windows compute, hub-and-spoke composition, landing zones, policy, private endpo
 
 - [Azure Firewall flow evidence triage](operations/firewall-diagnostics/): scoped network-rule diagnostics, offline Python classifier, KQL and incident runbook; runtime validation pending.
 
-- [Landing zone governance evidence gate](reference-architectures/landing-zone-assurance/): subscription placement, policy, audit export and standing privilege checks; seven regression cases supplied, execution pending.
+- [Landing zone governance evidence gate](reference-architectures/landing-zone-assurance/): subscription placement, policy, audit export and standing privilege checks; regression execution pending.
+- [Inherited RBAC assurance](reference-architectures/landing-zone-assurance/rbac_assurance.py): scope hierarchy and privileged assignment review.
+- [Integrated CAB readiness](reference-architectures/landing-zone-assurance/cab_readiness.py): combines governance and RBAC evidence, rejects incomplete coverage and stale observations; human approval remains mandatory.
+- [CAB operational runbook](reference-architectures/landing-zone-assurance/CAB-RUNBOOK.md) and [integration regression suite](reference-architectures/landing-zone-assurance/test_cab_readiness.py): eight test methods supplied; runtime validation pending. All examples are AI-assisted synthetic references.
