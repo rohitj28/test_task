@@ -14,6 +14,27 @@ def assess(record):
     for key in ("incident_id", "outgoing_owner", "incoming_owner", "impact", "next_action", "bridge_reference"):
         if not isinstance(record.get(key), str) or not record[key].strip():
             blockers.append("missing_" + key)
+    outgoing, incoming = record.get("outgoing_owner"), record.get("incoming_owner")
+    if isinstance(outgoing, str) and isinstance(incoming, str) and outgoing.strip().casefold() == incoming.strip().casefold():
+        blockers.append("same_owner")
+    actions = record.get("open_actions")
+    if not isinstance(actions, list):
+        blockers.append("action_register_missing")
+    else:
+        seen = set()
+        for action in actions:
+            if not isinstance(action, dict) or any(
+                not isinstance(action.get(k), str) or not action[k].strip()
+                for k in ("id", "owner", "description")
+            ):
+                blockers.append("invalid_action")
+                continue
+            identifier = action["id"].strip().casefold()
+            if identifier in seen:
+                blockers.append("duplicate_action")
+            seen.add(identifier)
+            if timestamp(action.get("due_at")) <= now:
+                blockers.append("action_overdue")
     if record.get("severity") not in ("P1", "P2"):
         raise ValueError("expected P1 or P2")
     accepted = record.get("accepted_at")
