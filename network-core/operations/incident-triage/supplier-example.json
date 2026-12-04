@@ -1,0 +1,11 @@
+{
+  "ticket": "SYN-001",
+  "owner": "operator-a",
+  "escalation_owner": "duty-manager",
+  "opened_at": "2026-12-04T09:00:00Z",
+  "assessed_at": "2026-12-04T10:00:00Z",
+  "ack_minutes": 15,
+  "update_minutes": 30,
+  "acknowledged_at": "2026-12-04T09:10:00Z",
+  "last_update_at": "2026-12-04T09:20:00Z"
+}
