@@ -35,6 +35,32 @@ class RunnerTests(unittest.TestCase):
     def test_skip(self):
         self.assertEqual(self.check(lambda case: case.skipTest("synthetic"), 1)["skipped"], 1)
 
+    def test_expected_failure(self):
+        @unittest.expectedFailure
+        def failing(case):
+            case.fail("synthetic")
+        self.check_decorated(failing, "expected_failures")
+
+    def test_unexpected_success(self):
+        @unittest.expectedFailure
+        def passing(case):
+            pass
+        self.check_decorated(passing, "unexpected_successes")
+
+    def check_decorated(self, method, field):
+        class Sample(unittest.TestCase):
+            runTest = method
+        output = io.StringIO()
+        with patch.object(unittest.defaultTestLoader, "discover",
+                          return_value=unittest.TestSuite([Sample()])):
+            with contextlib.redirect_stdout(output), contextlib.redirect_stderr(io.StringIO()):
+                code = run_offline_checks.main()
+        report = json.loads(output.getvalue())
+        self.assertEqual(code, 1)
+        self.assertEqual(report[field], 1)
+        self.assertFalse(report["passed"])
+        self.assertTrue(report["human_cab_approval_required"])
+
     def test_error(self):
         def broken(case):
             raise ValueError("synthetic")
