@@ -41,7 +41,17 @@ def assess(record):
         flags.append("ack_late")
     if update_due is not None and now >= update_due:
         flags.append("update_overdue")
-    return {"ticket": record["ticket"], "flags": flags,
+    active_due = ack_due if ack is None else update_due
+    remaining_seconds = (active_due - now).total_seconds()
+    warning = record.get("warning_minutes", 10)
+    if type(warning) is not int or not 0 <= warning <= 10080:
+        raise ValueError("invalid warning_minutes")
+    risk = ("overdue" if remaining_seconds <= 0 else
+            "at_risk" if remaining_seconds <= warning * 60 else "on_track")
+    return {"active_deadline": active_due.isoformat(),
+            "remaining_seconds": remaining_seconds, "deadline_risk": risk,
+            "historical_breaches": [f for f in flags if f == "ack_late"],
+            "ticket": record["ticket"], "flags": flags,
             "escalation_required": any(f.endswith("overdue") for f in flags),
             "escalation_owner": record["escalation_owner"],
             "ack_due": ack_due.isoformat(),
