@@ -1,0 +1,37 @@
+import json
+import unittest
+from pathlib import Path
+from supplier_escalation import assess
+
+class SupplierTests(unittest.TestCase):
+    def setUp(self):
+        self.r = json.loads(Path(__file__).with_name("supplier-example.json").read_text())
+
+    def test_overdue_update(self):
+        self.assertEqual(assess(self.r)["flags"], ["update_overdue"])
+
+    def test_fresh_update(self):
+        self.r["last_update_at"] = "2026-12-04T09:45:00Z"
+        self.assertFalse(assess(self.r)["escalation_required"])
+
+    def test_missing_ack(self):
+        self.r.update(acknowledged_at=None, last_update_at=None)
+        self.assertEqual(assess(self.r)["flags"], ["ack_overdue"])
+
+    def test_late_ack(self):
+        self.r.update(acknowledged_at="2026-12-04T09:20:00Z", last_update_at="2026-12-04T09:45:00Z")
+        self.assertEqual(assess(self.r)["flags"], ["ack_late"])
+
+    def test_future_update(self):
+        self.r["last_update_at"] = "2026-12-04T10:01:00Z"
+        with self.assertRaises(ValueError):
+            assess(self.r)
+
+    def test_boolean_interval(self):
+        self.r["ack_minutes"] = True
+        with self.assertRaises(ValueError):
+            assess(self.r)
+
+    def test_deadline_boundary(self):
+        self.r["assessed_at"] = "2026-12-04T09:50:00Z"
+        self.assertTrue(assess(self.r)["escalation_required"])
