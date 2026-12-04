@@ -28,6 +28,9 @@ def readiness(data, now, max_age=900):
     return result
 
 if __name__ == "__main__":
+    if len(sys.argv) != 3:
+        print("Usage: cab_readiness.py EVIDENCE.json NOW_UTC", file=sys.stderr)
+        sys.exit(2)
     try:
         with open(sys.argv[1], encoding="utf-8") as source:
             result = readiness(json.load(source), sys.argv[2])
