@@ -1,0 +1,43 @@
+# AI-assisted synthetic reference; no Azure access or deployment.
+name: Azure offline assurance
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'azure-az305/reference-architectures/landing-zone-assurance/**'
+      - '.github/workflows/azure-offline-assurance.yml'
+  pull_request:
+    paths:
+      - 'azure-az305/reference-architectures/landing-zone-assurance/**'
+      - '.github/workflows/azure-offline-assurance.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12']
+    defaults:
+      run:
+        working-directory: azure-az305/reference-architectures/landing-zone-assurance
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Run offline assurance
+        run: |
+          python run_offline_checks.py > assurance-report.json
+          python -c 'import json; r=json.load(open("assurance-report.json")); assert r["passed"] is True and r["tests_run"] > 0 and r["human_cab_approval_required"] is True'
+      - name: Retain evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: assurance-${{ github.sha }}-${{ matrix.python }}-${{ github.run_attempt }}
+          path: azure-az305/reference-architectures/landing-zone-assurance/assurance-report.json
+          if-no-files-found: error
+          retention-days: 14
