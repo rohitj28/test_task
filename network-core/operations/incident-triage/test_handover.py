@@ -1,0 +1,32 @@
+import json
+import unittest
+from pathlib import Path
+from handover import assess
+
+class HandoverTests(unittest.TestCase):
+    def setUp(self):
+        self.r = json.loads(Path(__file__).with_name("handover-example.json").read_text())
+
+    def test_candidate(self):
+        self.assertTrue(assess(self.r)["handover_candidate"])
+
+    def test_missing_acceptance(self):
+        self.r["accepted_at"] = None
+        self.assertIn("acceptance_missing", assess(self.r)["blockers"])
+
+    def test_future_acceptance(self):
+        self.r["accepted_at"] = "2026-12-04T10:01:00Z"
+        with self.assertRaises(ValueError):
+            assess(self.r)
+
+    def test_due_boundary(self):
+        self.r["next_update_due"] = self.r["assessed_at"]
+        self.assertIn("update_due", assess(self.r)["blockers"])
+
+    def test_missing_owner(self):
+        self.r["incoming_owner"] = " "
+        self.assertFalse(assess(self.r)["handover_candidate"])
+
+    def test_unreviewed_actions(self):
+        self.r["open_actions_reviewed"] = 1
+        self.assertIn("actions_not_reviewed", assess(self.r)["blockers"])
