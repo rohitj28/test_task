@@ -1,0 +1,16 @@
+{
+  "assessed_at": "2026-01-01T12:10:00Z",
+  "window_start": "2026-01-01T12:00:00Z",
+  "window_end": "2026-01-01T13:00:00Z",
+  "incident_id": "SYN-P1-001",
+  "change_id": "SYN-EC-001",
+  "approver": "duty-manager",
+  "implementer": "network-lead",
+  "rollback_plan": "Restore reviewed previous configuration",
+  "validation_plan": "Verify routing and application probes",
+  "supplier_ticket": "SYN-SP-001",
+  "backup_verified": true,
+  "impact_reviewed": true,
+  "stakeholders_notified": true,
+  "rollback_triggered": false
+}
