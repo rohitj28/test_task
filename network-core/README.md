@@ -29,6 +29,8 @@ Public engineering references for infrastructure architects and network engineer
 
 - [Integrated incident closure gate](operations/incident-triage/CLOSURE.md): combines executive review and timestamped restoration checks; [synthetic input](operations/incident-triage/closure-example.json) and [regression suite](operations/incident-triage/test_closure_gate.py). Reference implementation; execution pending; human approval required.
 
+- [Emergency CAB evidence gate](operations/incident-triage/EMERGENCY.md): independent approval evidence, change window, supplier ticket and rollback hold; seven regression cases supplied, execution pending.
+
 ## Engineering assurance
 AI-assisted reference implementations using synthetic topologies. Device validation and Python test execution pending. Platform versions are design targets, not certified compatibility. Review prerequisites, security controls, change approval and rollback before any use. No production configurations, credentials or live device access. Live Meraki integration and additional automation are planned coverage.
 
