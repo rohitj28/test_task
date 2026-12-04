@@ -30,3 +30,23 @@ class HandoverTests(unittest.TestCase):
     def test_unreviewed_actions(self):
         self.r["open_actions_reviewed"] = 1
         self.assertIn("actions_not_reviewed", assess(self.r)["blockers"])
+
+    def test_same_owner(self):
+        self.r["incoming_owner"] = " SHIFT-A "
+        self.assertIn("same_owner", assess(self.r)["blockers"])
+
+    def test_missing_register(self):
+        del self.r["open_actions"]
+        self.assertIn("action_register_missing", assess(self.r)["blockers"])
+
+    def test_duplicate_action(self):
+        self.r["open_actions"].append(dict(self.r["open_actions"][0]))
+        self.assertIn("duplicate_action", assess(self.r)["blockers"])
+
+    def test_overdue_action(self):
+        self.r["open_actions"][0]["due_at"] = self.r["assessed_at"]
+        self.assertIn("action_overdue", assess(self.r)["blockers"])
+
+    def test_unowned_action(self):
+        self.r["open_actions"][0]["owner"] = ""
+        self.assertIn("invalid_action", assess(self.r)["blockers"])
