@@ -37,3 +37,9 @@ Run `python cab_readiness.py synthetic-cab.json 2026-12-01T12:00:00Z`. Expected 
 ## CLI failure contract
 
 Run `python -m unittest -v test_cab_cli` for seven offline process-level cases (runtime validation pending). Exactly two arguments are required. Missing or extra arguments, unreadable files and malformed JSON return exit 2, with diagnostics on stderr and no JSON on stdout. Automation must inspect the exit status before parsing output. For exit 2, suspend CAB readiness, retain the diagnostic and request corrected evidence from the platform owner; do not treat missing output as a pass. Re-run after correction. Rollback: reviewed revert of the CLI change; no Azure resources are modified.
+
+## Offline regression quality gate
+
+Run `python run_offline_checks.py > assurance-report.json` from this directory using Python 3.10+. The runner discovers local test_*.py modules, writes diagnostics to stderr and emits JSON counts to stdout. Exit 0 requires a nonempty suite with no failures, errors, skips, expected failures or unexpected successes. Exit 1 blocks readiness. Human CAB approval remains mandatory. See [runner](run_offline_checks.py) and [runner regression tests](test_offline_checks.py). Runtime validation pending.
+
+For CI, retain the JSON report and process exit status together with the tested commit SHA. Missing or malformed reports, interrupted jobs and nonzero exit codes must block promotion. Never substitute a prior successful report for the current revision. Synthetic case: a skipped hierarchy test blocks the gate even if every executed test passes; the platform owner must restore coverage and rerun before CAB. Rollback: reviewed revert of the runner change; no Azure deployment or resource changes occur.
