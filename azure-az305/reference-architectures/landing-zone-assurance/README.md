@@ -33,3 +33,7 @@ For a mismatch, retain both snapshots, escalate to the identity/platform owner, 
 ## Integrated CAB gate
 
 Run `python cab_readiness.py synthetic-cab.json 2026-12-01T12:00:00Z`. Expected exit 1: inherited permanent Owner. Run `python -m unittest -v test_cab_readiness` for eleven test methods. Runtime validation pending. The mandatory top-level `approved_parents` map must come from independent architecture evidence; legacy inputs without it now exit 2. Exit 0 still requires human approval. See [synthetic CAB input](synthetic-cab.json).
+
+## CLI failure contract
+
+Run `python -m unittest -v test_cab_cli` for seven offline process-level cases (runtime validation pending). Exactly two arguments are required. Missing or extra arguments, unreadable files and malformed JSON return exit 2, with diagnostics on stderr and no JSON on stdout. Automation must inspect the exit status before parsing output. For exit 2, suspend CAB readiness, retain the diagnostic and request corrected evidence from the platform owner; do not treat missing output as a pass. Re-run after correction. Rollback: reviewed revert of the CLI change; no Azure resources are modified.
