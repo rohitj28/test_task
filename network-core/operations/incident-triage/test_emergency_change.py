@@ -35,3 +35,24 @@ class EmergencyTests(unittest.TestCase):
         self.record["window_end"] = self.record["window_start"]
         with self.assertRaises(ValueError):
             assess(self.record)
+
+    def test_normalised_identity(self):
+        self.record["approver"] = " Operator-A "
+        self.record["implementer"] = "operator-a"
+        self.assertIn("approval_not_independent", assess(self.record)["blockers"])
+
+    def test_invalid_clock_types(self):
+        for value in (None, 123, [], "2026-12-04T09:00:00"):
+            with self.subTest(value=value):
+                self.record["assessed_at"] = value
+                with self.assertRaises(ValueError):
+                    assess(self.record)
+
+    def test_missing_clock(self):
+        del self.record["window_start"]
+        with self.assertRaises(ValueError):
+            assess(self.record)
+
+    def test_non_object(self):
+        with self.assertRaises(ValueError):
+            assess([])
