@@ -43,5 +43,31 @@ class CabCliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertEqual(result.stdout, "")
 
+    def test_extra_argument(self):
+        result = subprocess.run([sys.executable, str(SCRIPT), "unused.json", NOW, "extra"],
+                                capture_output=True, text=True, timeout=10)
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(result.stdout, "")
+        self.assertIn("Usage:", result.stderr)
+
+    def test_malformed_json(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bad.json"
+            path.write_text("{", encoding="utf-8")
+            result = subprocess.run([sys.executable, str(SCRIPT), str(path), NOW],
+                                    capture_output=True, text=True, timeout=10)
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(result.stdout, "")
+        self.assertTrue(result.stderr.strip())
+
+    def test_missing_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "absent.json"
+            result = subprocess.run([sys.executable, str(SCRIPT), str(path), NOW],
+                                    capture_output=True, text=True, timeout=10)
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(result.stdout, "")
+        self.assertTrue(result.stderr.strip())
+
 if __name__ == "__main__":
     unittest.main()
