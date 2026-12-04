@@ -20,3 +20,7 @@ The input defines elapsed-minute targets, explicit timezone timestamps and accou
 ## Runbook
 
 Duty manager verifies supplier ticket and timestamps, requests an updated ETA, records escalation and informs incident command. Reassess after each supplier update. Do not infer service restoration from supplier acknowledgement. Preserve original evidence; rollback an erroneous assessment by correcting a copy and rerunning, never by altering the original timeline. No network changes or notifications are executed by this code.
+
+## Proactive deadline risk
+
+Optional integer warning_minutes defaults to 10 (range 0–10080). The active deadline is acknowledgement until acknowledged, then the next update. Remaining seconds are signed; zero is overdue. A positive remainder within the warning window is at_risk, otherwise on_track. Historical acknowledgement breaches are reported separately and do not alone trigger active escalation. At 09:40 the example is at risk with 600 seconds remaining; at 10:00 it is overdue by 600 seconds. Use this as a deterministic deadline warning, not a probabilistic restoration forecast. Duty manager should pre-alert the supplier and verify the contractual target separately. Eleven regression cases supplied; execution pending.
