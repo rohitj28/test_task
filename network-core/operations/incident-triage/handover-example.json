@@ -10,5 +10,13 @@
   "bridge_reference": "SYN-BRIDGE",
   "accepted_at": "2026-12-04T09:59:00Z",
   "next_update_due": "2026-12-04T10:15:00Z",
-  "open_actions_reviewed": true
+  "open_actions_reviewed": true,
+  "open_actions": [
+    {
+      "id": "SYN-A01",
+      "owner": "shift-b",
+      "description": "Verify backup path",
+      "due_at": "2026-12-04T10:10:00Z"
+    }
+  ]
 }
