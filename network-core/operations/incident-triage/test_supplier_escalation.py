@@ -35,3 +35,26 @@ class SupplierTests(unittest.TestCase):
     def test_deadline_boundary(self):
         self.r["assessed_at"] = "2026-12-04T09:50:00Z"
         self.assertTrue(assess(self.r)["escalation_required"])
+
+    def test_warning_boundary(self):
+        self.r["assessed_at"] = "2026-12-04T09:40:00Z"
+        result = assess(self.r)
+        self.assertEqual(result["deadline_risk"], "at_risk")
+        self.assertEqual(result["remaining_seconds"], 600)
+        self.assertFalse(result["escalation_required"])
+
+    def test_historical_only(self):
+        self.r.update(acknowledged_at="2026-12-04T09:20:00Z", last_update_at="2026-12-04T09:55:00Z")
+        result = assess(self.r)
+        self.assertEqual(result["historical_breaches"], ["ack_late"])
+        self.assertEqual(result["deadline_risk"], "on_track")
+        self.assertFalse(result["escalation_required"])
+
+    def test_missing_ack_warning(self):
+        self.r.update(acknowledged_at=None, last_update_at=None, assessed_at="2026-12-04T09:05:00Z")
+        self.assertEqual(assess(self.r)["deadline_risk"], "at_risk")
+
+    def test_invalid_warning(self):
+        self.r["warning_minutes"] = True
+        with self.assertRaises(ValueError):
+            assess(self.r)
