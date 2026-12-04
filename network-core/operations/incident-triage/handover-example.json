@@ -1,0 +1,14 @@
+{
+  "incident_id": "SYN-H01",
+  "severity": "P1",
+  "opened_at": "2026-12-04T09:00:00Z",
+  "assessed_at": "2026-12-04T10:00:00Z",
+  "outgoing_owner": "shift-a",
+  "incoming_owner": "shift-b",
+  "impact": "Synthetic dual WAN outage",
+  "next_action": "Verify backup path",
+  "bridge_reference": "SYN-BRIDGE",
+  "accepted_at": "2026-12-04T09:59:00Z",
+  "next_update_due": "2026-12-04T10:15:00Z",
+  "open_actions_reviewed": true
+}
