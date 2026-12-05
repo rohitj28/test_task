@@ -50,3 +50,15 @@ class HandoverTests(unittest.TestCase):
     def test_unowned_action(self):
         self.r["open_actions"][0]["owner"] = ""
         self.assertIn("invalid_action", assess(self.r)["blockers"])
+
+    def test_invalid_action_deadlines(self):
+        for value in (None, 123, "invalid", "2026-12-04T10:10:00"):
+            with self.subTest(value=value):
+                self.r["open_actions"][0]["due_at"] = value
+                result = assess(self.r)
+                self.assertFalse(result["handover_candidate"])
+                self.assertIn("invalid_action_deadline", result["blockers"])
+
+    def test_equivalent_offset_deadline(self):
+        self.r["open_actions"][0]["due_at"] = "2026-12-04T11:00:00+01:00"
+        self.assertIn("action_overdue", assess(self.r)["blockers"])
