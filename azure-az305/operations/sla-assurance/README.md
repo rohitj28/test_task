@@ -13,3 +13,6 @@ flowchart LR
 ```
 
 Overlapping incidents must not double-count downtime. Missing evidence produces unknown, not compliance. This is a time-based internal SLO reference, not an Azure contractual SLA calculator; exclusions, request-based SLOs, partial outages and open incidents require separate adjudication. No live APIs or deployment. Rollback: revert the relevant commit and retain original evidence. See [runbook](RUNBOOK.md).
+
+## Open incident snapshots
+Run `python open_incidents.py snapshot.json` and `python -m unittest -v`. The synthetic fixture reports 600 seconds downtime over 1800 observed seconds, 66.6667% observed availability, unknown status. The explicit as-of cutoff prevents counting future downtime. Unconfirmed impact and unverified restoration force review; a complete reporting window can include a still-open confirmed outage. Partial outages remain outside scope. Maturity: implemented; runtime validation pending. Revert the snapshot-related commits to roll back without modifying original evidence.
