@@ -19,3 +19,6 @@ Run `python open_incidents.py snapshot.json` and `python -m unittest -v`. The sy
 
 ## Partial service impact: fixed cohorts
 Run `python cohort_availability.py cohorts.json` and `python -m unittest -v` (Python 3.10+). AI-assisted synthetic reference; runtime validation pending. Fixed, mutually exclusive and exhaustive customer cohorts feed the existing interval union calculator, then population-weighted availability and an evidence gate. Expected fixture: 75% weighted availability, breached. This is a user-time proxy, not contractual SLA or request success rate. Do not use changing populations or overlapping cohorts; unknown evidence blocks final compliance. Roll back by reverting the cohort commits. See runbook for incident handling.
+
+### Input validation and evidence regression
+Targets must be numeric percentages (not Boolean, string, NaN or infinity). Regression cases cover nested overlapping outages and missing service-level evidence even when every cohort reports complete evidence. Run `python -m unittest -v test_cohort_availability` from this directory. Runtime validation pending; revert the validation and regression commits together if rollback is required.
