@@ -33,7 +33,12 @@ def assess(record):
             if identifier in seen:
                 blockers.append("duplicate_action")
             seen.add(identifier)
-            if timestamp(action.get("due_at")) <= now:
+            try:
+                deadline = timestamp(action.get("due_at"))
+            except ValueError:
+                blockers.append("invalid_action_deadline")
+                continue
+            if deadline <= now:
                 blockers.append("action_overdue")
     if record.get("severity") not in ("P1", "P2"):
         raise ValueError("expected P1 or P2")
