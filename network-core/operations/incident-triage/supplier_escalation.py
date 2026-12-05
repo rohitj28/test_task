@@ -19,7 +19,12 @@ def assess(record):
         if type(value) is not int or not 1 <= value <= 10080:
             raise ValueError("invalid " + key)
         return timedelta(minutes=value)
-    ack_due = opened + minutes("ack_minutes")
+    def deadline(start, interval, label):
+        try:
+            return start + interval
+        except OverflowError as exc:
+            raise ValueError("deadline outside supported range: " + label) from exc
+    ack_due = deadline(opened, minutes("ack_minutes"), "ack")
     update_interval = minutes("update_minutes")
     def event(key):
         value = record.get(key)
@@ -33,7 +38,7 @@ def assess(record):
     update = event("last_update_at")
     if update is not None and (ack is None or update < ack):
         raise ValueError("update precedes acknowledgement")
-    update_due = (update or ack) + update_interval if ack else None
+    update_due = deadline(update or ack, update_interval, "update") if ack else None
     flags = []
     if ack is None and now >= ack_due:
         flags.append("ack_overdue")
