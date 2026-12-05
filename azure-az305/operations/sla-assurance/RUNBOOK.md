@@ -9,3 +9,6 @@ Calculate union of confirmed outage intervals using sla.py. If telemetry is inco
 
 ## Snapshot handover
 Capture an explicit UTC evidence cutoff and incident IDs. Confirm customer impact with independent probes; never infer it from alert volume. For closed incidents record restoration verification before reporting compliance. For an incomplete window publish observed availability as provisional, not a final SLA. Assign the evidence owner and next update time; escalate unresolved P1/P2 impact using the local severity matrix. Preserve the original snapshot for RCA and CAB review. Re-run after approved evidence corrections.
+
+## Partial impact handover
+Synthetic case: private endpoint DNS fails for cohort A (25 users) while cohort B (75 users) remains healthy. Validate independent client probes for both groups, confirm fixed population and non-overlap with the service owner, and merge duplicate outage intervals within each cohort. Report 75% weighted availability for the full-hour fixture; do not describe it as a complete service outage. If either cohort lacks evidence, report unknown and assign an evidence owner. Incident commander records supplier escalation, next stakeholder update, emergency CAB rollback trigger and restoration probes for both cohorts. RCA retains cohort definitions and original evidence. Never infer cohort size from alert counts.
