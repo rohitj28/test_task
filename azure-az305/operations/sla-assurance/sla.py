@@ -14,7 +14,7 @@ def assess(data):
     if end <= start:
         raise ValueError("invalid window")
     target = data["target_percent"]
-    if not 0 <= target <= 100:
+    if type(target) not in (int, float) or not 0 <= target <= 100:
         raise ValueError("invalid target")
     intervals = []
     for event in data["outages"]:
