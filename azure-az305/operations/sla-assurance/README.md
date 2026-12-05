@@ -16,3 +16,6 @@ Overlapping incidents must not double-count downtime. Missing evidence produces 
 
 ## Open incident snapshots
 Run `python open_incidents.py snapshot.json` and `python -m unittest -v`. The synthetic fixture reports 600 seconds downtime over 1800 observed seconds, 66.6667% observed availability, unknown status. The explicit as-of cutoff prevents counting future downtime. Unconfirmed impact and unverified restoration force review; a complete reporting window can include a still-open confirmed outage. Partial outages remain outside scope. Maturity: implemented; runtime validation pending. Revert the snapshot-related commits to roll back without modifying original evidence.
+
+## Partial service impact: fixed cohorts
+Run `python cohort_availability.py cohorts.json` and `python -m unittest -v` (Python 3.10+). AI-assisted synthetic reference; runtime validation pending. Fixed, mutually exclusive and exhaustive customer cohorts feed the existing interval union calculator, then population-weighted availability and an evidence gate. Expected fixture: 75% weighted availability, breached. This is a user-time proxy, not contractual SLA or request success rate. Do not use changing populations or overlapping cohorts; unknown evidence blocks final compliance. Roll back by reverting the cohort commits. See runbook for incident handling.
