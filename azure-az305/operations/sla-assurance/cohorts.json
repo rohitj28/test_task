@@ -1,0 +1,25 @@
+{
+  "window_start": "2026-01-01T00:00:00Z",
+  "window_end": "2026-01-01T01:00:00Z",
+  "target_percent": 99.9,
+  "evidence_complete": true,
+  "cohorts": [
+    {
+      "id": "A",
+      "population": 25,
+      "evidence_complete": true,
+      "outages": [
+        {
+          "start": "2026-01-01T00:00:00Z",
+          "end": "2026-01-01T01:00:00Z"
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "population": 75,
+      "evidence_complete": true,
+      "outages": []
+    }
+  ]
+}
