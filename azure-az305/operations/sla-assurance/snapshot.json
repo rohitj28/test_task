@@ -1,0 +1,14 @@
+{
+  "window_start": "2026-01-01T00:00:00Z",
+  "window_end": "2026-01-01T01:00:00Z",
+  "as_of": "2026-01-01T00:30:00Z",
+  "target_percent": 99.9,
+  "evidence_complete": true,
+  "incidents": [
+    {
+      "id": "SYN-1",
+      "start": "2026-01-01T00:20:00Z",
+      "impact_confirmed": true
+    }
+  ]
+}
