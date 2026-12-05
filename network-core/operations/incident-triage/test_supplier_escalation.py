@@ -58,3 +58,13 @@ class SupplierTests(unittest.TestCase):
         self.r["warning_minutes"] = True
         with self.assertRaises(ValueError):
             assess(self.r)
+
+    def test_ack_deadline_overflow(self):
+        self.r.update(opened_at="9999-12-31T23:55:00Z", assessed_at="9999-12-31T23:56:00Z", acknowledged_at=None, last_update_at=None)
+        with self.assertRaisesRegex(ValueError, "range: ack"):
+            assess(self.r)
+
+    def test_update_deadline_overflow(self):
+        self.r.update(opened_at="9999-12-31T22:00:00Z", assessed_at="9999-12-31T23:59:00Z", acknowledged_at="9999-12-31T22:10:00Z", last_update_at="9999-12-31T23:50:00Z")
+        with self.assertRaisesRegex(ValueError, "range: update"):
+            assess(self.r)
