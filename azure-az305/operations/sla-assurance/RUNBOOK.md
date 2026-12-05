@@ -6,3 +6,6 @@ A private DNS failure and a VM availability incident overlap. The incident comma
 Executive update: service affected, confirmed impact, mitigation, unresolved risks, next update time. Avoid speculative ETA. For emergency CAB record scope, approver, rollback trigger and validation probes. Restore only after independent client tests and monitoring freshness checks; hand over residual risks to BAU.
 
 Calculate union of confirmed outage intervals using sla.py. If telemetry is incomplete, publish unknown and assign an evidence owner. Reconcile supplier SLA separately against contract terms. RCA records causal evidence, contributing factors, corrective action owners and due dates. Preserve original timestamps and rerun the calculation after approved corrections.
+
+## Snapshot handover
+Capture an explicit UTC evidence cutoff and incident IDs. Confirm customer impact with independent probes; never infer it from alert volume. For closed incidents record restoration verification before reporting compliance. For an incomplete window publish observed availability as provisional, not a final SLA. Assign the evidence owner and next update time; escalate unresolved P1/P2 impact using the local severity matrix. Preserve the original snapshot for RCA and CAB review. Re-run after approved evidence corrections.
