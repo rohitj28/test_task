@@ -1,0 +1,12 @@
+{
+  "window_start": "2026-01-01T00:00:00Z",
+  "window_end": "2026-01-01T01:00:00Z",
+  "target_percent": 99,
+  "evidence_complete": true,
+  "outages": [
+    {
+      "start": "2026-01-01T00:00:00Z",
+      "end": "2026-01-01T00:01:00Z"
+    }
+  ]
+}
