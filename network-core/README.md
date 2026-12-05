@@ -31,7 +31,7 @@ Public engineering references for infrastructure architects and network engineer
 
 - [Emergency CAB evidence gate](operations/incident-triage/EMERGENCY.md): independent approval evidence, change window, supplier ticket and rollback hold; eleven regression cases supplied, execution pending.
 
-- [Supplier escalation assurance](operations/incident-triage/SUPPLIER.md): acknowledgement and update deadlines, proactive risk warnings, historical breach separation and escalation ownership; eleven regression cases supplied, execution pending.
+- [Supplier escalation assurance](operations/incident-triage/SUPPLIER.md): acknowledgement and update deadlines, proactive risk warnings, historical breach separation and escalation ownership; thirteen regression cases supplied, execution pending.
 
 - [Major incident handover assurance](operations/incident-triage/HANDOVER.md): ownership, action register and stakeholder deadlines; thirteen regression cases supplied, execution pending.
 
