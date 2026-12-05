@@ -22,3 +22,8 @@ Run `python cohort_availability.py cohorts.json` and `python -m unittest -v` (Py
 
 ### Input validation and evidence regression
 Targets must be numeric percentages (not Boolean, string, NaN or infinity). Regression cases cover nested overlapping outages and missing service-level evidence even when every cohort reports complete evidence. Run `python -m unittest -v test_cohort_availability` from this directory. Runtime validation pending; revert the validation and regression commits together if rollback is required.
+
+## Error budget decision report
+AI-assisted synthetic reference; Python 3.10+, runtime validation pending. Run `python budget_report.py budget_report.json` and `python -m unittest -v test_budget_report`. The fixture models a 60-second Private DNS outage in a one-hour window with a 99% SLO: 36 seconds allowed, -24 seconds remaining, escalation recommended. The report never authorizes a change. Missing evidence produces provisional reporting and evidence review rather than a compliance decision.
+
+Architecture: JSON evidence → interval union → error budget → decision report → service owner/CAB review. For P1/P2, incident command retains ownership; suppliers confirm restoration evidence, and the service owner validates the reporting window before executive publication. Do not infer incident priority from budget alone. Rollback: revert the report, fixture and regression commits; retain original evidence. No live APIs or deployments.
