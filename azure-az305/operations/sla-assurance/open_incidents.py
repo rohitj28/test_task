@@ -18,6 +18,8 @@ def assess_snapshot(data):
         b = stamp(event["end"]) if closed else cutoff
         if b < a or (closed and b == a) or a > cutoff or b > cutoff:
             raise ValueError("invalid incident chronology")
+        if a == b and start <= a < end and event.get("impact_confirmed") is not True:
+            unverified.append(event["id"])
         if a >= horizon or b <= start or a == b:
             continue
         if event.get("impact_confirmed") is not True:
