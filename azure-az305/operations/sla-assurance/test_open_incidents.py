@@ -41,4 +41,19 @@ class Snapshot(unittest.TestCase):
         d=self.data(); d["incidents"][0]["end"]=d["window_end"]
         with self.assertRaises(ValueError): assess_snapshot(d)
 
+    def test_uncertain_impact_at_cutoff(self):
+        d=self.data(); d["incidents"][0].update(start=d["as_of"],impact_confirmed=False)
+        r=assess_snapshot(d)
+        self.assertEqual(r["downtime_seconds"],0)
+        self.assertEqual(r["review_incidents"],["SYN-1"])
+        self.assertTrue(r["provisional"])
+    def test_closed_zero_duration_rejected(self):
+        d=self.data(); d["incidents"][0]["end"]=d["incidents"][0]["start"]
+        with self.assertRaises(ValueError): assess_snapshot(d)
+    def test_missing_evidence_complete_window(self):
+        d=self.data(); d["as_of"]=d["window_end"]; d.pop("evidence_complete")
+        r=assess_snapshot(d)
+        self.assertEqual(r["status"],"unknown")
+        self.assertTrue(r["provisional"])
+
 if __name__ == "__main__": unittest.main()
