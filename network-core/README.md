@@ -33,7 +33,7 @@ Public engineering references for infrastructure architects and network engineer
 
 - [Supplier escalation assurance](operations/incident-triage/SUPPLIER.md): acknowledgement and update deadlines, proactive risk warnings, historical breach separation and escalation ownership; eleven regression cases supplied, execution pending.
 
-- [Major incident handover assurance](operations/incident-triage/HANDOVER.md): ownership, action register and stakeholder deadlines; eleven regression cases supplied, execution pending.
+- [Major incident handover assurance](operations/incident-triage/HANDOVER.md): ownership, action register and stakeholder deadlines; thirteen regression cases supplied, execution pending.
 
 ## Engineering assurance
 AI-assisted reference implementations using synthetic topologies. Device validation and Python test execution pending. Platform versions are design targets, not certified compatibility. Review prerequisites, security controls, change approval and rollback before any use. No production configurations, credentials or live device access. Live Meraki integration and additional automation are planned coverage.
