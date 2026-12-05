@@ -32,6 +32,11 @@ class Snapshot(unittest.TestCase):
         d=self.data(); d["as_of"]=d["window_end"]
         d["incidents"][0].update(end="2026-01-01T00:25:00Z",restoration_verified=True)
         self.assertEqual(assess_snapshot(d)["status"],"breached")
+    def test_open_at_cutoff(self):
+        d=self.data(); d["incidents"][0]["start"]=d["as_of"]
+        r=assess_snapshot(d)
+        self.assertEqual(r["downtime_seconds"],0)
+        self.assertEqual(r["status"],"unknown")
     def test_future_end(self):
         d=self.data(); d["incidents"][0]["end"]=d["window_end"]
         with self.assertRaises(ValueError): assess_snapshot(d)
