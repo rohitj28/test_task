@@ -16,7 +16,7 @@ def assess_snapshot(data):
         a = stamp(event["start"])
         closed = event.get("end") is not None
         b = stamp(event["end"]) if closed else cutoff
-        if b <= a or a > cutoff or b > cutoff:
+        if b < a or (closed and b == a) or a > cutoff or b > cutoff:
             raise ValueError("invalid incident chronology")
         if a >= horizon or b <= start:
             continue
