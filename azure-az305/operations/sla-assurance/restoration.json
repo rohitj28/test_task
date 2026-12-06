@@ -1,0 +1,23 @@
+{
+  "as_of": "2026-01-01T01:00:00Z",
+  "mitigation_at": "2026-01-01T00:50:00Z",
+  "required_paths": [
+    "private-dns"
+  ],
+  "monitoring_fresh": true,
+  "owner_confirmed": true,
+  "probes": [
+    {
+      "path": "private-dns",
+      "source": "client-a",
+      "at": "2026-01-01T00:59:00Z",
+      "ok": true
+    },
+    {
+      "path": "private-dns",
+      "source": "client-b",
+      "at": "2026-01-01T00:59:00Z",
+      "ok": true
+    }
+  ]
+}
