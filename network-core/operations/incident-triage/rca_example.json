@@ -1,0 +1,19 @@
+{
+  "impact": "Synthetic site unreachable",
+  "timeline": "09:00 alert; 09:10 recovery",
+  "hypothesis": "Synthetic uplink loss",
+  "counterevidence": "No power alarm",
+  "evidence": {
+    "E1": "Synthetic interface-down log"
+  },
+  "hypothesis_evidence": [
+    "E1"
+  ],
+  "actions": [
+    {
+      "owner": "Network duty role",
+      "due": "2027-01-01",
+      "verification": "Replay failover test"
+    }
+  ]
+}
