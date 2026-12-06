@@ -1,4 +1,5 @@
 """AI-assisted synthetic reference: offline RCA evidence completeness, Python 3.10+."""
+import argparse
 import json
 import sys
 from datetime import date
@@ -16,7 +17,9 @@ def assess(record):
             gaps.append("missing:" + key)
     refs = record.get("hypothesis_evidence", [])
     if not isinstance(refs, list) or not refs or any(
-        not isinstance(ref, str) or not evidence.get(ref) for ref in refs
+        not isinstance(ref, str) or not ref.strip()
+        or not isinstance(evidence.get(ref), str) or not evidence[ref].strip()
+        for ref in refs
     ):
         gaps.append("unsubstantiated:hypothesis")
     actions = record.get("actions", [])
@@ -38,8 +41,18 @@ def assess(record):
                 gaps.append(f"invalid:action_due:{index}")
     return {"review_ready": not gaps, "gaps": gaps, "approval_required": True}
 
-if __name__ == "__main__":
-    with open(sys.argv[1], encoding="utf-8") as source:
-        result = assess(json.load(source))
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Offline RCA completeness gate")
+    parser.add_argument("record", help="Synthetic JSON record")
+    args = parser.parse_args(argv)
+    try:
+        with open(args.record, encoding="utf-8") as source:
+            result = assess(json.load(source))
+    except (OSError, ValueError) as exc:
+        print(f"Invalid input: {exc}", file=sys.stderr)
+        return 2
     print(json.dumps(result, indent=2))
-    sys.exit(0 if result["review_ready"] else 1)
+    return 0 if result["review_ready"] else 1
+
+if __name__ == "__main__":
+    sys.exit(main())
