@@ -1,0 +1,35 @@
+"""AI-assisted synthetic offline reference, Python 3.10+."""
+import json
+import sys
+from datetime import timedelta
+from sla import stamp
+
+def evaluate(data):
+    cutoff = stamp(data["as_of"])
+    restored = stamp(data["mitigation_at"])
+    if restored > cutoff:
+        raise ValueError("mitigation after cutoff")
+    required = data["required_paths"]
+    if not required or len(set(required)) != len(required):
+        raise ValueError("unique required paths needed")
+    reasons = []
+    for path in required:
+        samples = [s for s in data["probes"] if s["path"] == path]
+        recent = [(stamp(s["at"]), s) for s in samples]
+        if any(t > cutoff for t, s in recent):
+            raise ValueError("future probe")
+        recent = [(t,s) for t,s in recent if t >= restored and t >= cutoff-timedelta(minutes=10)]
+        if any(s["ok"] is not True for t,s in recent):
+            reasons.append(path + ": failed probe")
+        elif len({s["source"] for t,s in recent}) < 2:
+            reasons.append(path + ": insufficient independent sources")
+    if data.get("monitoring_fresh") is not True:
+        reasons.append("monitoring stale")
+    if data.get("owner_confirmed") is not True:
+        reasons.append("owner confirmation missing")
+    return {"decision": "hold" if reasons else "eligible_for_manual_review",
+            "reasons": reasons, "closure_authorized": False}
+
+if __name__ == "__main__":
+    with open(sys.argv[1], encoding="utf-8") as f:
+        print(json.dumps(evaluate(json.load(f)), indent=2))
