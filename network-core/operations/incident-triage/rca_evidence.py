@@ -1,9 +1,12 @@
 """AI-assisted synthetic reference: offline RCA evidence completeness, Python 3.10+."""
 import json
 import sys
+from datetime import date
 
 def assess(record):
     """Return deterministic gaps; completeness is not proof of causation."""
+    if not isinstance(record, dict):
+        raise ValueError("record must be an object")
     gaps = []
     evidence = record.get("evidence", {})
     if not isinstance(evidence, dict):
@@ -26,6 +29,13 @@ def assess(record):
                 for key in ("owner", "due", "verification")
             ):
                 gaps.append(f"incomplete:action:{index}")
+                continue
+            try:
+                due = date.fromisoformat(action["due"])
+                if due.isoformat() != action["due"]:
+                    raise ValueError("noncanonical date")
+            except ValueError:
+                gaps.append(f"invalid:action_due:{index}")
     return {"review_ready": not gaps, "gaps": gaps, "approval_required": True}
 
 if __name__ == "__main__":
