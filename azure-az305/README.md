@@ -39,3 +39,5 @@ Windows compute, hub-and-spoke composition, landing zones, policy, private endpo
 
 ### Historical CI evidence
 The landing-zone assurance suite recorded 67 passing tests in each of Python 3.10 and 3.12 in [CI run 47404510803](https://github.com/rohitj28/test_task/actions/runs/47404510803). This is historical offline evidence, not certification of the current revision or live Azure deployment. Re-run the suite against the exact candidate commit before CAB review.
+
+- [Multi-window SLO burn-rate monitoring](operations/sla-assurance/burn_rate.py): five- and sixty-minute evidence gates, [synthetic KQL](operations/sla-assurance/burn_rate.kql) and boundary regressions; runtime validation pending.
