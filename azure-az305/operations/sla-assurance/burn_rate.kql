@@ -1,0 +1,14 @@
+// AI-assisted synthetic reference; Azure Monitor KQL, execution pending.
+// One authoritative sample per minute; missing/duplicate samples invalidate coverage.
+let End = datetime(2026-01-01T01:00:00Z);
+let Samples = range Minute from 0 to 59 step 1
+| extend TimeGenerated = End - 60m + Minute * 1m, Failed = Minute >= 55;
+let Windows = datatable(WindowMinutes:long)[5,60];
+Windows | extend JoinKey=1
+| join kind=inner (Samples | extend JoinKey=1) on JoinKey
+| where TimeGenerated >= End - WindowMinutes * 1m and TimeGenerated < End
+| summarize Rows=count(), UniqueMinutes=count_distinct(TimeGenerated), FailedMinutes=countif(Failed) by WindowMinutes
+| extend Complete=Rows == WindowMinutes and UniqueMinutes == WindowMinutes
+| extend BurnRatio=iff(Complete, todouble(FailedMinutes)/WindowMinutes/0.001, real(null))
+| summarize CompleteWindows=countif(Complete), BreachedWindows=countif(BurnRatio >= 14.4)
+| extend Action=case(CompleteWindows != 2, "review_evidence", BreachedWindows == 2, "page_service_owner", "monitor")
