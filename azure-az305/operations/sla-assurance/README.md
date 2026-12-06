@@ -30,3 +30,6 @@ Architecture: JSON evidence → interval union → error budget → decision rep
 
 ## Multi-window burn-rate monitoring
 AI-assisted synthetic reference; Python 3.10+, KQL execution pending. Run `python burn_rate.py burn_rate.json` and `python -m unittest -v test_burn_rate test_burn_boundaries`. Five and sixty minute windows share the 14.4x illustrative threshold; both must breach to page the service owner. Missing evidence requires review. The KQL fixture models exactly one authoritative aligned sample per minute, with five failed minutes; expected action: page_service_owner. It is a sampled proxy, not exact interval accounting; do not use unaligned or multi-source samples without normalization. Incident command confirms impact and priority, supplier restoration evidence and stakeholder updates; CAB approval remains manual. Rollback by reverting the relevant commits; retain evidence. No live APIs or deployments.
+
+## Restoration evidence assurance
+See [restoration runbook](RESTORATION.md), [offline gate](restoration_gate.py) and [regressions](test_restoration_gate.py). Each required path needs fresh post-mitigation evidence from two distinct source identifiers; malformed evidence is rejected. Manual closure only. Runtime validation pending.
