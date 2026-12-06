@@ -12,6 +12,16 @@ def evaluate(data):
     required = data["required_paths"]
     if not required or len(set(required)) != len(required):
         raise ValueError("unique required paths needed")
+    if any(not isinstance(p, str) or not p.strip() or p != p.strip() for p in required):
+        raise ValueError("invalid required path")
+    for sample in data["probes"]:
+        if sample["path"] not in required:
+            raise ValueError("unexpected probe path")
+        source = sample["source"]
+        if not isinstance(source, str) or not source.strip() or source != source.strip():
+            raise ValueError("invalid source identity")
+        if type(sample["ok"]) is not bool:
+            raise ValueError("probe status must be boolean")
     reasons = []
     for path in required:
         samples = [s for s in data["probes"] if s["path"] == path]
