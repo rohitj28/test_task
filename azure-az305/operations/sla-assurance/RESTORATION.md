@@ -8,3 +8,5 @@ Architecture: mitigation timestamp → per-path fresh probes → independent sou
 Synthetic Private DNS incident: supplier reports mitigation at 00:50 UTC; two independent client probes succeed at 00:59. The commander confirms impact has ended, records supplier ticket, residual risks, next stakeholder update and BAU owner. Any failed recent probe or missing source holds restoration. Never close automatically.
 
 The ten-minute window and two-source minimum are illustrative policy choices, not Azure defaults. Source identities and monitoring freshness must be independently attested; this script cannot authenticate them. No live APIs. Rollback by reverting these commits, preserving evidence. CAB rollback remains separately approved.
+
+Input contract: required path and source identifiers must be nonblank and trimmed; every probe must belong to a declared path and use a JSON Boolean status. Malformed evidence raises an error and must not be treated as clearance. Missing evidence for any declared path holds restoration. Source aliases still require external identity reconciliation.
