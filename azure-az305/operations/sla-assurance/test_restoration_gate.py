@@ -29,3 +29,27 @@ class RestorationTests(unittest.TestCase):
         d = self.fixture()
         d["monitoring_fresh"] = False
         self.assertEqual(evaluate(d)["decision"], "hold")
+
+    def test_blank_source(self):
+        d = self.fixture()
+        d["probes"][1]["source"] = " "
+        with self.assertRaises(ValueError):
+            evaluate(d)
+    def test_unexpected_path(self):
+        d = self.fixture()
+        d["probes"][1]["path"] = "unknown"
+        with self.assertRaises(ValueError):
+            evaluate(d)
+    def test_non_boolean_status(self):
+        d = self.fixture()
+        d["probes"][0]["ok"] = 1
+        with self.assertRaises(ValueError):
+            evaluate(d)
+    def test_missing_required_path_evidence(self):
+        d = self.fixture()
+        d["required_paths"].append("hybrid-vpn")
+        self.assertEqual(evaluate(d)["decision"], "hold")
+    def test_pre_mitigation_probe(self):
+        d = self.fixture()
+        d["probes"][0]["at"] = "2026-01-01T00:49:59Z"
+        self.assertEqual(evaluate(d)["decision"], "hold")
