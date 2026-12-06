@@ -5,10 +5,12 @@ on:
     branches: [main]
     paths:
       - 'azure-az305/reference-architectures/landing-zone-assurance/**'
+      - 'azure-az305/operations/sla-assurance/**'
       - '.github/workflows/azure-offline-assurance.yml'
   pull_request:
     paths:
       - 'azure-az305/reference-architectures/landing-zone-assurance/**'
+      - 'azure-az305/operations/sla-assurance/**'
       - '.github/workflows/azure-offline-assurance.yml'
   workflow_dispatch:
 permissions:
@@ -39,5 +41,34 @@ jobs:
         with:
           name: assurance-${{ github.sha }}-${{ matrix.python }}-${{ github.run_attempt }}
           path: azure-az305/reference-architectures/landing-zone-assurance/assurance-report.json
+          if-no-files-found: error
+          retention-days: 14
+  sla-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12']
+    defaults:
+      run:
+        working-directory: azure-az305/operations/sla-assurance
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Execute SLA and restoration regressions
+        shell: bash
+        run: |
+          set -o pipefail
+          PYTHON_BIN=python bash verify_offline.sh 2>&1 | tee sla-regression.log
+          grep -Eq '^Ran [1-9][0-9]* tests? in ' sla-regression.log
+      - name: Retain regression evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sla-${{ github.sha }}-${{ matrix.python }}-${{ github.run_attempt }}
+          path: azure-az305/operations/sla-assurance/sla-regression.log
           if-no-files-found: error
           retention-days: 14
