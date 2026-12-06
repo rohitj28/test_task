@@ -25,7 +25,7 @@ Public engineering references for infrastructure architects and network engineer
 
 - [Executive incident reporting and closure review](operations/incident-triage/EXECUTIVE.md): communication ownership, supplier ticket validation and restoration attestations; regression execution pending.
 
-- [Timestamped restoration evidence](operations/incident-triage/restoration_freshness.py): offline application, routing, redundancy and service-owner freshness gate; [eight regression cases](operations/incident-triage/test_restoration_freshness.py) supplied, execution pending. Passing evidence is not closure approval.
+- [Timestamped restoration evidence](operations/incident-triage/restoration_freshness.py): offline application, routing, redundancy and service-owner freshness gate; [Eight core regression cases](operations/incident-triage/test_restoration_freshness.py) and [four boundary cases](operations/incident-triage/test_freshness_boundaries.py) supplied; full-suite execution pending. Passing evidence is not closure approval.
 
 - [Integrated incident closure gate](operations/incident-triage/CLOSURE.md): combines executive review and timestamped restoration checks; [synthetic input](operations/incident-triage/closure-example.json) and [regression suite](operations/incident-triage/test_closure_gate.py). Reference implementation; execution pending; human approval required.
 
@@ -36,7 +36,7 @@ Public engineering references for infrastructure architects and network engineer
 - [Major incident handover assurance](operations/incident-triage/HANDOVER.md): ownership, action register and stakeholder deadlines; thirteen regression cases supplied, execution pending.
 
 ## Engineering assurance
-AI-assisted reference implementations using synthetic topologies. Device validation and Python test execution pending. Platform versions are design targets, not certified compatibility. Review prerequisites, security controls, change approval and rollback before any use. No production configurations, credentials or live device access. Live Meraki integration and additional automation are planned coverage.
+AI-assisted reference implementations using synthetic topologies. Device validation and full-portfolio Python test execution pending; individual suite results are noted above or in their runbooks. Platform versions are design targets, not certified compatibility. Review prerequisites, security controls, change approval and rollback before any use. No production configurations, credentials or live device access. Live Meraki integration and additional automation are planned coverage.
 
 - [Incident SLA clock and contractual review](meraki/sdwan-assurance/SLA.md): offline elapsed time, approved pause union and breach reporting; six local unit cases passed, live validation pending.
 
