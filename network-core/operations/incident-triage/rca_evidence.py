@@ -1,0 +1,35 @@
+"""AI-assisted synthetic reference: offline RCA evidence completeness, Python 3.10+."""
+import json
+import sys
+
+def assess(record):
+    """Return deterministic gaps; completeness is not proof of causation."""
+    gaps = []
+    evidence = record.get("evidence", {})
+    if not isinstance(evidence, dict):
+        raise ValueError("evidence must be an object")
+    for key in ("impact", "timeline", "hypothesis", "counterevidence"):
+        if not isinstance(record.get(key), str) or not record[key].strip():
+            gaps.append("missing:" + key)
+    refs = record.get("hypothesis_evidence", [])
+    if not isinstance(refs, list) or not refs or any(
+        not isinstance(ref, str) or not evidence.get(ref) for ref in refs
+    ):
+        gaps.append("unsubstantiated:hypothesis")
+    actions = record.get("actions", [])
+    if not isinstance(actions, list) or not actions:
+        gaps.append("missing:actions")
+    else:
+        for index, action in enumerate(actions):
+            if not isinstance(action, dict) or any(
+                not isinstance(action.get(key), str) or not action[key].strip()
+                for key in ("owner", "due", "verification")
+            ):
+                gaps.append(f"incomplete:action:{index}")
+    return {"review_ready": not gaps, "gaps": gaps, "approval_required": True}
+
+if __name__ == "__main__":
+    with open(sys.argv[1], encoding="utf-8") as source:
+        result = assess(json.load(source))
+    print(json.dumps(result, indent=2))
+    sys.exit(0 if result["review_ready"] else 1)
