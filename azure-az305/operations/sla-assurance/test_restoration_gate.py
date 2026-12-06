@@ -1,0 +1,31 @@
+"""AI-assisted synthetic regression tests."""
+import unittest
+from restoration_gate import evaluate
+
+class RestorationTests(unittest.TestCase):
+    def fixture(self):
+        return dict(as_of="2026-01-01T01:00:00Z", mitigation_at="2026-01-01T00:50:00Z",
+                    required_paths=["private-dns"], monitoring_fresh=True, owner_confirmed=True,
+                    probes=[dict(path="private-dns", source=s, at="2026-01-01T00:59:00Z", ok=True)
+                            for s in ("client-a", "client-b")])
+    def test_ready(self):
+        r = evaluate(self.fixture())
+        self.assertEqual(r["decision"], "eligible_for_manual_review")
+        self.assertFalse(r["closure_authorized"])
+    def test_duplicate_source(self):
+        d = self.fixture()
+        d["probes"][1]["source"] = "client-a"
+        self.assertEqual(evaluate(d)["decision"], "hold")
+    def test_failed_probe(self):
+        d = self.fixture()
+        d["probes"][0]["ok"] = False
+        self.assertEqual(evaluate(d)["decision"], "hold")
+    def test_future(self):
+        d = self.fixture()
+        d["probes"][0]["at"] = "2026-01-01T01:01:00Z"
+        with self.assertRaises(ValueError):
+            evaluate(d)
+    def test_stale_monitoring(self):
+        d = self.fixture()
+        d["monitoring_fresh"] = False
+        self.assertEqual(evaluate(d)["decision"], "hold")
