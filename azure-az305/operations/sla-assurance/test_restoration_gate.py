@@ -7,8 +7,8 @@ class RestorationTests(unittest.TestCase):
         return dict(as_of="2026-01-01T01:00:00Z", mitigation_at="2026-01-01T00:50:00Z",
                     source_failure_domains={"client-a": "zone-a", "client-b": "zone-b"},
                     required_paths=["private-dns"], monitoring_fresh=True, owner_confirmed=True,
-                    probes=[dict(path="private-dns", source=s, at="2026-01-01T00:59:00Z", ok=True)
-                            for s in ("client-a", "client-b")])
+                    probes=[dict(path="private-dns", source=s, at=f"2026-01-01T00:{minute}:30Z", ok=True)
+                            for minute in range(55, 60) for s in ("client-a", "client-b")])
     def test_ready(self):
         r = evaluate(self.fixture())
         self.assertEqual(r["decision"], "eligible_for_manual_review")
@@ -68,4 +68,19 @@ class RestorationTests(unittest.TestCase):
     def test_missing_inventory(self):
         d = self.fixture()
         del d["source_failure_domains"]
+        self.assertEqual(evaluate(d)["decision"], "hold")
+
+    def test_single_success_pair(self):
+        d = self.fixture()
+        d["probes"] = d["probes"][-2:]
+        self.assertEqual(evaluate(d)["decision"], "hold")
+
+    def test_missing_middle_bucket(self):
+        d = self.fixture()
+        del d["probes"][4:6]
+        self.assertEqual(evaluate(d)["decision"], "hold")
+
+    def test_short_observation_window(self):
+        d = self.fixture()
+        d["mitigation_at"] = "2026-01-01T00:56:00Z"
         self.assertEqual(evaluate(d)["decision"], "hold")
