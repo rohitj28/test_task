@@ -5,6 +5,7 @@ from restoration_gate import evaluate
 class RestorationTests(unittest.TestCase):
     def fixture(self):
         return dict(as_of="2026-01-01T01:00:00Z", mitigation_at="2026-01-01T00:50:00Z",
+                    source_failure_domains={"client-a": "zone-a", "client-b": "zone-b"},
                     required_paths=["private-dns"], monitoring_fresh=True, owner_confirmed=True,
                     probes=[dict(path="private-dns", source=s, at="2026-01-01T00:59:00Z", ok=True)
                             for s in ("client-a", "client-b")])
@@ -52,4 +53,19 @@ class RestorationTests(unittest.TestCase):
     def test_pre_mitigation_probe(self):
         d = self.fixture()
         d["probes"][0]["at"] = "2026-01-01T00:49:59Z"
+        self.assertEqual(evaluate(d)["decision"], "hold")
+
+    def test_shared_failure_domain(self):
+        d = self.fixture()
+        d["source_failure_domains"]["client-b"] = "zone-a"
+        self.assertEqual(evaluate(d)["decision"], "hold")
+
+    def test_unknown_failure_domain(self):
+        d = self.fixture()
+        del d["source_failure_domains"]["client-b"]
+        self.assertEqual(evaluate(d)["decision"], "hold")
+
+    def test_missing_inventory(self):
+        d = self.fixture()
+        del d["source_failure_domains"]
         self.assertEqual(evaluate(d)["decision"], "hold")
