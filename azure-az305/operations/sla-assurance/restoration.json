@@ -19,5 +19,9 @@
       "at": "2026-01-01T00:59:00Z",
       "ok": true
     }
-  ]
+  ],
+  "source_failure_domains": {
+    "client-a": "zone-a",
+    "client-b": "zone-b"
+  }
 }
