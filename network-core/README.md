@@ -37,7 +37,7 @@ Public engineering references for infrastructure architects and network engineer
 
 - [RCA evidence completeness gate](operations/incident-triage/rca_evidence.py): offline hypothesis evidence, counterevidence, corrective action ownership and canonical deadlines; [synthetic record](operations/incident-triage/rca_example.json) and [14 regression methods](operations/incident-triage/test_rca_evidence.py) supplied, execution pending. Exit codes 0/1/2 distinguish review readiness, gaps and invalid input; human causal review remains mandatory.
 
-- [BGP export and alternate-path assurance](routing/bgp-assurance): per-peer exact export intent, missing snapshots and approved failover paths; seven regression methods supplied, execution pending.
+- [BGP export and alternate-path assurance](routing/bgp-assurance): per-peer exact export intent, missing snapshots and approved failover paths; fifteen regression methods supplied, execution pending.
 
 ## Engineering assurance
 AI-assisted reference implementations using synthetic topologies. Device validation and full-portfolio Python test execution pending; individual suite results are noted above or in their runbooks. Platform versions are design targets, not certified compatibility. Review prerequisites, security controls, change approval and rollback before any use. No production configurations, credentials or live device access. Live Meraki integration and additional automation are planned coverage.
