@@ -68,5 +68,26 @@ class GuardTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate canonical"):
             assess(self.intent, self.observed)
 
+    def test_fresh_snapshot(self):
+        self.intent["max_age_seconds"] = 60
+        self.observed.update(collected_at="2026-01-01T00:00:00Z", evaluated_at="2026-01-01T00:01:00Z")
+        self.assertEqual(assess(self.intent, self.observed), [])
+
+    def test_stale_snapshot(self):
+        self.intent["max_age_seconds"] = 60
+        self.observed.update(collected_at="2026-01-01T00:00:00Z", evaluated_at="2026-01-01T00:01:01Z")
+        self.assertIn(["stale_snapshot"], assess(self.intent, self.observed))
+
+    def test_future_snapshot(self):
+        self.intent["max_age_seconds"] = 60
+        self.observed.update(collected_at="2026-01-01T00:01:00Z", evaluated_at="2026-01-01T00:00:00Z")
+        self.assertIn(["future_snapshot"], assess(self.intent, self.observed))
+
+    def test_naive_timestamp(self):
+        self.intent["max_age_seconds"] = 60
+        self.observed.update(collected_at="2026-01-01T00:00:00", evaluated_at="2026-01-01T00:01:00Z")
+        with self.assertRaises(ValueError):
+            assess(self.intent, self.observed)
+
 if __name__ == "__main__":
     unittest.main()
