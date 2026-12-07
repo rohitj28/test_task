@@ -50,5 +50,23 @@ class GuardTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             assess(self.intent, self.observed)
 
+    def test_observed_netmask_alias(self):
+        self.observed["paths"] = {"192.0.2.0/255.255.255.0": ["edge-a"]}
+        self.assertEqual(assess(self.intent, self.observed), [])
+
+    def test_intent_netmask_alias(self):
+        self.intent["required_paths"] = {"192.0.2.0/255.255.255.0": ["edge-a"]}
+        self.assertEqual(assess(self.intent, self.observed), [])
+
+    def test_duplicate_observed_alias_rejected(self):
+        self.observed["paths"]["192.0.2.0/255.255.255.0"] = ["edge-b"]
+        with self.assertRaisesRegex(ValueError, "duplicate canonical"):
+            assess(self.intent, self.observed)
+
+    def test_duplicate_intent_alias_rejected(self):
+        self.intent["required_paths"]["192.0.2.0/255.255.255.0"] = ["edge-b"]
+        with self.assertRaisesRegex(ValueError, "duplicate canonical"):
+            assess(self.intent, self.observed)
+
 if __name__ == "__main__":
     unittest.main()
