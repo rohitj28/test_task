@@ -1,0 +1,34 @@
+import unittest
+from route_guard import assess
+
+class GuardTests(unittest.TestCase):
+    def setUp(self):
+        self.p = "192.0.2.0/24"
+        self.intent = {"exports": {"edge-a": [self.p], "edge-b": [self.p]},
+                       "required_paths": {self.p: ["edge-a", "edge-b"]}}
+        self.observed = {"exports": {"edge-a": [self.p], "edge-b": []},
+                         "paths": {self.p: ["edge-a"]}}
+    def test_normal(self):
+        self.assertEqual(assess(self.intent, self.observed), [])
+    def test_failover(self):
+        self.observed["paths"][self.p] = ["edge-b"]
+        self.assertEqual(assess(self.intent, self.observed), [])
+    def test_more_specific_leak(self):
+        self.observed["exports"]["edge-a"].append("192.0.2.0/25")
+        self.assertIn(["unexpected_export", "edge-a", "192.0.2.0/25"], assess(self.intent, self.observed))
+    def test_missing_snapshot(self):
+        del self.observed["exports"]["edge-b"]
+        self.assertIn(["missing_export_snapshot", "edge-b"], assess(self.intent, self.observed))
+    def test_loss(self):
+        self.observed["paths"][self.p] = []
+        self.assertIn(["no_approved_path", self.p], assess(self.intent, self.observed))
+    def test_unknown_path(self):
+        self.observed["paths"][self.p].append("edge-c")
+        self.assertIn(["unapproved_path", self.p], assess(self.intent, self.observed))
+    def test_invalid_prefix(self):
+        self.observed["exports"]["edge-a"] = ["192.0.2.1/24"]
+        with self.assertRaises(ValueError):
+            assess(self.intent, self.observed)
+
+if __name__ == "__main__":
+    unittest.main()
