@@ -10,9 +10,9 @@ flowchart LR
   G --> R[Incident review]
 ```
 
-Run from this directory: `python route_guard.py example.json` and `python -m unittest -v test_route_guard`. The fixture intentionally exports an unapproved more-specific; expected exit 1 and unexpected_export finding. Exit 0 means no modeled findings, 2 means invalid input. Eleven regression methods supplied.
+Run from this directory: `python route_guard.py example.json` and `python -m unittest -v test_route_guard`. The fixture intentionally exports an unapproved more-specific; expected exit 1 and unexpected_export finding. Exit 0 means no modeled findings, 2 means invalid input. Fifteen regression methods supplied.
 
-Exact allowlists extend the existing single-list prefix checker to peer-specific export snapshots. Empty exports are distinct from missing snapshots. Required paths accept any approved peer; an unknown path is flagged even if an approved path exists. Input must be normalized IPv4 CIDRs and lists of peer names. All export and path maps are checked for string keys and list values, including unmonitored paths; required path peers must be declared in intent and nonempty. Extra top-level fields are ignored. This is not a complete schema validator, BGP simulator, AS-path detector or proof of forwarding, convergence, snapshot freshness or service restoration.
+Exact allowlists extend the existing single-list prefix checker to peer-specific export snapshots. Empty exports are distinct from missing snapshots. Required paths accept any approved peer; an unknown path is flagged even if an approved path exists. Input must contain strict IPv4 network prefixes and lists of peer names. Equivalent dotted-netmask and prefix-length keys are canonicalized before path lookup; duplicate canonical keys in either path map are rejected (exit 2), even if their peer lists agree. Resolve ambiguous collector records before rerunning. All export and path maps are checked for string keys and list values, including unmonitored paths; required path peers must be declared in intent and nonempty. Extra top-level fields are ignored. This is not a complete schema validator, BGP simulator, AS-path detector or proof of forwarding, convergence, snapshot freshness or service restoration.
 
 ## Operational runbook
 
