@@ -30,5 +30,25 @@ class GuardTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             assess(self.intent, self.observed)
 
+    def test_string_export_rejected(self):
+        self.observed["exports"]["edge-a"] = self.p
+        with self.assertRaises(ValueError):
+            assess(self.intent, self.observed)
+
+    def test_invalid_unmonitored_path_rejected(self):
+        self.observed["paths"]["198.51.100.0/24"] = "edge-a"
+        with self.assertRaises(ValueError):
+            assess(self.intent, self.observed)
+
+    def test_undeclared_intent_peer_rejected(self):
+        self.intent["required_paths"][self.p] = ["edge-c"]
+        with self.assertRaises(ValueError):
+            assess(self.intent, self.observed)
+
+    def test_empty_required_peers_rejected(self):
+        self.intent["required_paths"][self.p] = []
+        with self.assertRaises(ValueError):
+            assess(self.intent, self.observed)
+
 if __name__ == "__main__":
     unittest.main()
