@@ -1,0 +1,43 @@
+"""AI-assisted offline reference; synthetic snapshots only."""
+import ipaddress
+import json
+import sys
+
+def assess(intent, observed):
+    """Exact per-peer export allowlists and required alternate path checks."""
+    def prefix(value):
+        return str(ipaddress.IPv4Network(value, strict=True))
+    allowed = {peer: {prefix(p) for p in routes} for peer, routes in intent["exports"].items()}
+    findings = []
+    for peer in sorted(set(allowed) | set(observed["exports"])):
+        if peer not in observed["exports"]:
+            findings.append(["missing_export_snapshot", peer])
+            continue
+        if peer not in allowed:
+            findings.append(["unknown_peer", peer])
+        for p in sorted({prefix(p) for p in observed["exports"][peer]} - allowed.get(peer, set())):
+            findings.append(["unexpected_export", peer, p])
+    for p, peers in sorted(intent["required_paths"].items()):
+        p = prefix(p)
+        actual = observed["paths"].get(p, [])
+        if not isinstance(actual, list) or any(not isinstance(x, str) for x in actual):
+            raise ValueError("paths must be lists of peer names")
+        if not set(actual).intersection(peers):
+            findings.append(["no_approved_path", p])
+        if set(actual) - set(peers):
+            findings.append(["unapproved_path", p])
+    return findings
+
+def main():
+    try:
+        with open(sys.argv[1], encoding="utf-8") as f:
+            data = json.load(f)
+        findings = assess(data["intent"], data["observed"])
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError) as exc:
+        print(json.dumps({"error": str(exc)}))
+        return 2
+    print(json.dumps({"findings": findings}))
+    return int(bool(findings))
+
+if __name__ == "__main__":
+    sys.exit(main())
