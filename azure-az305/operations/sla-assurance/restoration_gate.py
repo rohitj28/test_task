@@ -22,6 +22,12 @@ def evaluate(data):
             raise ValueError("invalid source identity")
         if type(sample["ok"]) is not bool:
             raise ValueError("probe status must be boolean")
+    domains = data.get("source_failure_domains", {})
+    if not isinstance(domains, dict) or any(
+        not isinstance(v, str) or not v.strip() or v != v.strip()
+        for v in domains.values()
+    ):
+        raise ValueError("invalid failure domain inventory")
     reasons = []
     for path in required:
         samples = [s for s in data["probes"] if s["path"] == path]
@@ -31,7 +37,9 @@ def evaluate(data):
         recent = [(t,s) for t,s in recent if t >= restored and t >= cutoff-timedelta(minutes=10)]
         if any(s["ok"] is not True for t,s in recent):
             reasons.append(path + ": failed probe")
-        elif len({s["source"] for t,s in recent}) < 2:
+        elif any(s["source"] not in domains for t,s in recent):
+            reasons.append(path + ": unknown source failure domain")
+        elif len({domains[s["source"]] for t,s in recent}) < 2:
             reasons.append(path + ": insufficient independent sources")
     if data.get("monitoring_fresh") is not True:
         reasons.append("monitoring stale")
