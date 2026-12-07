@@ -7,6 +7,27 @@ def assess(intent, observed):
     """Exact per-peer export allowlists and required alternate path checks."""
     def prefix(value):
         return str(ipaddress.IPv4Network(value, strict=True))
+    def mapping(value):
+        if not isinstance(value, dict) or any(not isinstance(k, str) or not k.strip() for k in value):
+            raise ValueError("expected mapping with nonempty string keys")
+        return value
+
+    def strings(value):
+        if not isinstance(value, list) or any(not isinstance(x, str) or not x.strip() for x in value):
+            raise ValueError("expected list of nonempty strings")
+        return value
+
+    for snapshot in (intent, observed):
+        mapping(snapshot)
+        for routes in mapping(snapshot["exports"]).values():
+            for p in strings(routes):
+                prefix(p)
+    for snapshot, key in ((intent, "required_paths"), (observed, "paths")):
+        for p, peers in mapping(snapshot[key]).items():
+            prefix(p)
+            strings(peers)
+            if snapshot is intent and (not peers or set(peers) - set(intent["exports"])):
+                raise ValueError("required paths must reference declared peers")
     allowed = {peer: {prefix(p) for p in routes} for peer, routes in intent["exports"].items()}
     findings = []
     for peer in sorted(set(allowed) | set(observed["exports"])):
