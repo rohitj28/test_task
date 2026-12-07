@@ -29,6 +29,11 @@ def evaluate(data):
     ):
         raise ValueError("invalid failure domain inventory")
     reasons = []
+    # Require coverage in each of five consecutive one-minute buckets.
+    # The final bucket includes the cutoff; earlier buckets are half-open.
+    window_start = cutoff - timedelta(minutes=5)
+    if restored > window_start:
+        reasons.append("observation window incomplete")
     for path in required:
         samples = [s for s in data["probes"] if s["path"] == path]
         recent = [(stamp(s["at"]), s) for s in samples]
@@ -41,6 +46,15 @@ def evaluate(data):
             reasons.append(path + ": unknown source failure domain")
         elif len({domains[s["source"]] for t,s in recent}) < 2:
             reasons.append(path + ": insufficient independent sources")
+        else:
+            for minute in range(5):
+                start = window_start + timedelta(minutes=minute)
+                end = start + timedelta(minutes=1)
+                covered = {domains[s["source"]] for t, s in recent
+                           if start <= t and (t < end or (minute == 4 and t == end))}
+                if len(covered) < 2:
+                    reasons.append(path + ": insufficient sustained coverage")
+                    break
     if data.get("monitoring_fresh") is not True:
         reasons.append("monitoring stale")
     if data.get("owner_confirmed") is not True:
