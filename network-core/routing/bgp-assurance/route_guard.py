@@ -22,12 +22,19 @@ def assess(intent, observed):
         for routes in mapping(snapshot["exports"]).values():
             for p in strings(routes):
                 prefix(p)
+    normalized = []
     for snapshot, key in ((intent, "required_paths"), (observed, "paths")):
+        paths = {}
         for p, peers in mapping(snapshot[key]).items():
-            prefix(p)
+            p = prefix(p)
+            if p in paths:
+                raise ValueError("duplicate canonical path prefix: " + p)
+            paths[p] = peers
             strings(peers)
             if snapshot is intent and (not peers or set(peers) - set(intent["exports"])):
                 raise ValueError("required paths must reference declared peers")
+        normalized.append(paths)
+    required, actual_paths = normalized
     allowed = {peer: {prefix(p) for p in routes} for peer, routes in intent["exports"].items()}
     findings = []
     for peer in sorted(set(allowed) | set(observed["exports"])):
@@ -38,9 +45,9 @@ def assess(intent, observed):
             findings.append(["unknown_peer", peer])
         for p in sorted({prefix(p) for p in observed["exports"][peer]} - allowed.get(peer, set())):
             findings.append(["unexpected_export", peer, p])
-    for p, peers in sorted(intent["required_paths"].items()):
+    for p, peers in sorted(required.items()):
         p = prefix(p)
-        actual = observed["paths"].get(p, [])
+        actual = actual_paths.get(p, [])
         if not isinstance(actual, list) or any(not isinstance(x, str) for x in actual):
             raise ValueError("paths must be lists of peer names")
         if not set(actual).intersection(peers):
