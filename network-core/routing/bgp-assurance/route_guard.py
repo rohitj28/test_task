@@ -54,6 +54,22 @@ def assess(intent, observed):
             findings.append(["no_approved_path", p])
         if set(actual) - set(peers):
             findings.append(["unapproved_path", p])
+    # Optional collector timestamps; both fields required when enabled.
+    if "max_age_seconds" in intent:
+        from datetime import datetime, timezone
+        limit = intent["max_age_seconds"]
+        if type(limit) is not int or limit <= 0:
+            raise ValueError("max_age_seconds must be a positive integer")
+        def stamp(key):
+            value = datetime.fromisoformat(observed[key].replace("Z", "+00:00"))
+            if value.tzinfo is None:
+                raise ValueError("timestamps require UTC offsets")
+            return value.astimezone(timezone.utc)
+        age = (stamp("evaluated_at") - stamp("collected_at")).total_seconds()
+        if age < 0:
+            findings.append(["future_snapshot"])
+        elif age > limit:
+            findings.append(["stale_snapshot"])
     return findings
 
 def main():
