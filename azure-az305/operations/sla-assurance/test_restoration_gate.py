@@ -145,3 +145,17 @@ class RestorationTests(unittest.TestCase):
         result = evaluate(d)
         self.assertIn("owner confirmation missing", result["reasons"])
         self.assertFalse(result["closure_authorized"])
+
+    def test_invalid_reporting_timestamps(self):
+        for field in ("as_of", "mitigation_at"):
+            for value in (None, 123, [], "invalid", "2026-01-01T01:00:00"):
+                with self.subTest(field=field, value=value):
+                    d = self.fixture()
+                    d[field] = value
+                    with self.assertRaises(ValueError):
+                        evaluate(d)
+
+    def test_equivalent_offset_cutoff(self):
+        d = self.fixture()
+        d["as_of"] = "2026-01-01T02:00:00+01:00"
+        self.assertEqual(evaluate(d)["decision"], "eligible_for_manual_review")
