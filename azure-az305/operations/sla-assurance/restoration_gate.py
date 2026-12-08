@@ -10,6 +10,8 @@ def evaluate(data, *, observation_minutes=5, sampling_minutes=1):
             or observation_minutes % sampling_minutes):
         raise ValueError("invalid observation policy")
     buckets = observation_minutes // sampling_minutes
+    if not isinstance(data, dict) or not {"as_of", "mitigation_at", "required_paths", "probes"} <= data.keys():
+        raise ValueError("restoration evidence must be an object with required fields")
     cutoff = stamp(data["as_of"])
     restored = stamp(data["mitigation_at"])
     if restored > cutoff:
@@ -37,8 +39,8 @@ def evaluate(data, *, observation_minutes=5, sampling_minutes=1):
             raise ValueError("probe status must be boolean")
     domains = data.get("source_failure_domains", {})
     if not isinstance(domains, dict) or any(
-        not isinstance(v, str) or not v.strip() or v != v.strip()
-        for v in domains.values()
+        not isinstance(label, str) or not label.strip() or label != label.strip()
+        for pair in domains.items() for label in pair
     ):
         raise ValueError("invalid failure domain inventory")
     reasons = []
