@@ -179,3 +179,17 @@ class RestorationTests(unittest.TestCase):
             with self.subTest(key=key):
                 with self.assertRaisesRegex(ValueError, "failure domain inventory"):
                     evaluate(d)
+
+    def test_multiple_paths_independent_coverage(self):
+        d = self.fixture()
+        d["required_paths"].append("hybrid-vpn")
+        d["probes"] += [dict(p, path="hybrid-vpn") for p in d["probes"]]
+        self.assertEqual(evaluate(d)["decision"], "eligible_for_manual_review")
+        d["probes"][-1]["ok"] = False
+        self.assertEqual(evaluate(d)["reasons"], ["hybrid-vpn: failed probe"])
+
+    def test_unhashable_probe_path(self):
+        d = self.fixture()
+        d["probes"][0]["path"] = []
+        with self.assertRaisesRegex(ValueError, "unexpected probe path"):
+            evaluate(d)
