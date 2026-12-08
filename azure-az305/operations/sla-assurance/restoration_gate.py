@@ -4,7 +4,12 @@ import sys
 from datetime import timedelta
 from sla import stamp
 
-def evaluate(data):
+def evaluate(data, *, observation_minutes=5, sampling_minutes=1):
+    if (type(observation_minutes) is not int or type(sampling_minutes) is not int
+            or not 1 <= sampling_minutes <= observation_minutes <= 1440
+            or observation_minutes % sampling_minutes):
+        raise ValueError("invalid observation policy")
+    buckets = observation_minutes // sampling_minutes
     cutoff = stamp(data["as_of"])
     restored = stamp(data["mitigation_at"])
     if restored > cutoff:
@@ -29,9 +34,9 @@ def evaluate(data):
     ):
         raise ValueError("invalid failure domain inventory")
     reasons = []
-    # Require coverage in each of five consecutive one-minute buckets.
+    # Require coverage in each of consecutive configured sampling buckets.
     # The final bucket includes the cutoff; earlier buckets are half-open.
-    window_start = cutoff - timedelta(minutes=5)
+    window_start = cutoff - timedelta(minutes=observation_minutes)
     if restored > window_start:
         reasons.append("observation window incomplete")
     for path in required:
@@ -39,7 +44,7 @@ def evaluate(data):
         recent = [(stamp(s["at"]), s) for s in samples]
         if any(t > cutoff for t, s in recent):
             raise ValueError("future probe")
-        recent = [(t,s) for t,s in recent if t >= restored and t >= cutoff-timedelta(minutes=10)]
+        recent = [(t,s) for t,s in recent if t >= restored and t >= cutoff-timedelta(minutes=max(10, observation_minutes))]
         if any(s["ok"] is not True for t,s in recent):
             reasons.append(path + ": failed probe")
         elif any(s["source"] not in domains for t,s in recent):
@@ -47,11 +52,11 @@ def evaluate(data):
         elif len({domains[s["source"]] for t,s in recent}) < 2:
             reasons.append(path + ": insufficient independent sources")
         else:
-            for minute in range(5):
-                start = window_start + timedelta(minutes=minute)
-                end = start + timedelta(minutes=1)
+            for minute in range(buckets):
+                start = window_start + timedelta(minutes=minute * sampling_minutes)
+                end = start + timedelta(minutes=sampling_minutes)
                 covered = {domains[s["source"]] for t, s in recent
-                           if start <= t and (t < end or (minute == 4 and t == end))}
+                           if start <= t and (t < end or (minute == buckets - 1 and t == end))}
                 if len(covered) < 2:
                     reasons.append(path + ": insufficient sustained coverage")
                     break
