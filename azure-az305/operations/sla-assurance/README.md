@@ -52,3 +52,6 @@ AI-assisted synthetic reference. Reporting cutoffs, mitigation times and outage 
 
 ### Evidence envelope and inventory validation
 AI-assisted synthetic reference, Python 3.10+. The input must be an object containing as_of, mitigation_at, required_paths and probes. Inventory source keys and domain labels must be nonempty trimmed strings. Invalid envelopes and inventory identifiers raise ValueError rather than returning a restoration decision. Preserve malformed supplier exports, request correction, and repeat at the original cutoff; never authorize closure from invalid evidence. Run `python -m unittest -v test_restoration_gate`. Runtime validation pending. Revert the engine, tests and documentation commits together to roll back.
+
+### Multi-path evidence indexing
+AI-assisted synthetic reference; Python 3.10+. Probes are grouped by validated path in one pass, avoiding repeated full-inventory scans for each required path. Bucket coverage and failure lookback policies are unchanged; bucket evaluation still scans each path's recent evidence. Regression cases isolate a hybrid VPN failure from healthy private DNS and reject malformed path values. Run `python -m unittest -v test_restoration_gate`. Runtime and performance validation pending. Revert the indexing and regression commits together if needed; retain original incident evidence.
