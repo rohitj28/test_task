@@ -4,7 +4,9 @@ import sys
 from datetime import datetime
 
 def stamp(value):
-    t = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if not isinstance(value, str):
+        raise ValueError("timestamp must be a string")
+    t = datetime.fromisoformat(value[:-1] + "+00:00" if value.endswith("Z") else value)
     if t.utcoffset() is None:
         raise ValueError("timezone required")
     return t
