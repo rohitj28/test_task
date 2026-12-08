@@ -193,3 +193,31 @@ class RestorationTests(unittest.TestCase):
         d["probes"][0]["path"] = []
         with self.assertRaisesRegex(ValueError, "unexpected probe path"):
             evaluate(d)
+
+    def test_exact_bucket_start(self):
+        d = self.fixture()
+        for probe in d["probes"]:
+            probe["at"] = probe["at"].replace(":30Z", ":00Z")
+        self.assertEqual(evaluate(d)["decision"], "eligible_for_manual_review")
+
+    def test_boundary_cannot_cover_previous_bucket(self):
+        d = self.fixture()
+        d["probes"][1]["at"] = "2026-01-01T00:56:00Z"
+        self.assertEqual(evaluate(d)["reasons"], ["private-dns: insufficient sustained coverage"])
+
+    def test_pre_window_evidence_cannot_fill_first_bucket(self):
+        d = self.fixture()
+        d["probes"][1]["at"] = "2026-01-01T00:54:59.999999Z"
+        self.assertEqual(evaluate(d)["reasons"], ["private-dns: insufficient sustained coverage"])
+
+    def test_reversed_probe_order(self):
+        d = self.fixture()
+        expected = evaluate(d)
+        d["probes"].reverse()
+        self.assertEqual(evaluate(d), expected)
+
+    def test_final_cutoff_does_not_create_extra_bucket(self):
+        d = self.fixture()
+        d["probes"][-2]["at"] = d["as_of"]
+        d["probes"][-1]["at"] = d["as_of"]
+        self.assertEqual(evaluate(d)["decision"], "eligible_for_manual_review")
