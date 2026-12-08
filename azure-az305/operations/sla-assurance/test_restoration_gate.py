@@ -84,3 +84,21 @@ class RestorationTests(unittest.TestCase):
         d = self.fixture()
         d["mitigation_at"] = "2026-01-01T00:56:00Z"
         self.assertEqual(evaluate(d)["decision"], "hold")
+
+    def test_custom_policy(self):
+        self.assertEqual(evaluate(self.fixture(), observation_minutes=4, sampling_minutes=2)["decision"], "eligible_for_manual_review")
+
+    def test_invalid_policy(self):
+        for observation, sampling in [(0, 1), (5, 2), (True, 1), (1441, 1), (5, 0)]:
+            with self.subTest(observation=observation, sampling=sampling):
+                with self.assertRaises(ValueError):
+                    evaluate(self.fixture(), observation_minutes=observation, sampling_minutes=sampling)
+
+    def test_extended_failure_lookback(self):
+        d = self.fixture()
+        d["mitigation_at"] = "2026-01-01T00:30:00Z"
+        d["probes"] = [dict(path="private-dns", source=s, at=f"2026-01-01T00:{minute}:30Z", ok=True)
+                       for minute in range(40, 60) for s in ("client-a", "client-b")]
+        self.assertEqual(evaluate(d, observation_minutes=20, sampling_minutes=5)["decision"], "eligible_for_manual_review")
+        d["probes"][0]["ok"] = False
+        self.assertIn("private-dns: failed probe", evaluate(d, observation_minutes=20, sampling_minutes=5)["reasons"])
