@@ -1,0 +1,22 @@
+{
+  "intent": [
+    {
+      "from_zone": "users",
+      "to_zone": "apps",
+      "source": "192.0.2.0/24",
+      "destination": "198.51.100.10/32",
+      "application": "https",
+      "action": "permit"
+    }
+  ],
+  "observed": [
+    {
+      "from_zone": "users",
+      "to_zone": "apps",
+      "source": "192.0.2.0/24",
+      "destination": "198.51.100.10/32",
+      "application": "https",
+      "action": "deny"
+    }
+  ]
+}
