@@ -159,3 +159,23 @@ class RestorationTests(unittest.TestCase):
         d = self.fixture()
         d["as_of"] = "2026-01-01T02:00:00+01:00"
         self.assertEqual(evaluate(d)["decision"], "eligible_for_manual_review")
+
+    def test_invalid_evidence_envelope(self):
+        for value in (None, [], {}, "evidence"):
+            with self.subTest(value=value):
+                with self.assertRaisesRegex(ValueError, "required fields"):
+                    evaluate(value)
+        for field in ("as_of", "mitigation_at", "required_paths", "probes"):
+            d = self.fixture()
+            del d[field]
+            with self.subTest(field=field):
+                with self.assertRaisesRegex(ValueError, "required fields"):
+                    evaluate(d)
+
+    def test_invalid_inventory_keys(self):
+        for key in ("", " client-c", 123):
+            d = self.fixture()
+            d["source_failure_domains"][key] = "zone-c"
+            with self.subTest(key=key):
+                with self.assertRaisesRegex(ValueError, "failure domain inventory"):
+                    evaluate(d)
