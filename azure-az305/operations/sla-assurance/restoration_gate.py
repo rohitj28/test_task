@@ -25,18 +25,20 @@ def evaluate(data, *, observation_minutes=5, sampling_minutes=1):
         raise ValueError("unique required paths needed")
     if not isinstance(data["probes"], list):
         raise ValueError("probes must be a list")
+    grouped = {path: [] for path in required}
     for sample in data["probes"]:
         if not isinstance(sample, dict) or not {"path", "source", "ok", "at"} <= sample.keys():
             raise ValueError("probe must be an object with path, source, ok and at")
         if not isinstance(sample["at"], str):
             raise ValueError("probe timestamp must be a string")
-        if sample["path"] not in required:
+        if not isinstance(sample["path"], str) or sample["path"] not in grouped:
             raise ValueError("unexpected probe path")
         source = sample["source"]
         if not isinstance(source, str) or not source.strip() or source != source.strip():
             raise ValueError("invalid source identity")
         if type(sample["ok"]) is not bool:
             raise ValueError("probe status must be boolean")
+        grouped[sample["path"]].append(sample)
     domains = data.get("source_failure_domains", {})
     if not isinstance(domains, dict) or any(
         not isinstance(label, str) or not label.strip() or label != label.strip()
@@ -50,7 +52,7 @@ def evaluate(data, *, observation_minutes=5, sampling_minutes=1):
     if restored > window_start:
         reasons.append("observation window incomplete")
     for path in required:
-        samples = [s for s in data["probes"] if s["path"] == path]
+        samples = grouped[path]
         recent = [(stamp(s["at"]), s) for s in samples]
         if any(t > cutoff for t, s in recent):
             raise ValueError("future probe")
