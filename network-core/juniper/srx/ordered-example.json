@@ -1,0 +1,41 @@
+{
+  "objects": {
+    "clients": [
+      "192.0.2.0/24"
+    ],
+    "servers": [
+      "198.51.100.0/24"
+    ]
+  },
+  "rules": [
+    {
+      "name": "broad-deny",
+      "from_zone": "trust",
+      "to_zone": "dmz",
+      "source": "clients",
+      "destination": "servers",
+      "application": "any",
+      "action": "deny"
+    },
+    {
+      "name": "approved-https",
+      "from_zone": "trust",
+      "to_zone": "dmz",
+      "source": "clients",
+      "destination": "servers",
+      "application": "https",
+      "action": "permit"
+    }
+  ],
+  "probes": [
+    {
+      "name": "approved-https",
+      "from_zone": "trust",
+      "to_zone": "dmz",
+      "source": "192.0.2.10",
+      "destination": "198.51.100.20",
+      "application": "https",
+      "expected": "permit"
+    }
+  ]
+}
