@@ -24,6 +24,10 @@ def evaluate(data, *, observation_minutes=5, sampling_minutes=1):
     if not isinstance(data["probes"], list):
         raise ValueError("probes must be a list")
     for sample in data["probes"]:
+        if not isinstance(sample, dict) or not {"path", "source", "ok", "at"} <= sample.keys():
+            raise ValueError("probe must be an object with path, source, ok and at")
+        if not isinstance(sample["at"], str):
+            raise ValueError("probe timestamp must be a string")
         if sample["path"] not in required:
             raise ValueError("unexpected probe path")
         source = sample["source"]
