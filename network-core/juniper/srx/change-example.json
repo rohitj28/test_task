@@ -1,0 +1,102 @@
+{
+  "before": {
+    "objects": {
+      "clients": [
+        "192.0.2.0/24"
+      ],
+      "server": [
+        "198.51.100.10/32"
+      ]
+    },
+    "rules": [
+      {
+        "name": "broad-deny",
+        "from_zone": "trust",
+        "to_zone": "dmz",
+        "source": "clients",
+        "destination": "server",
+        "application": "any",
+        "action": "deny"
+      },
+      {
+        "name": "https-permit",
+        "from_zone": "trust",
+        "to_zone": "dmz",
+        "source": "clients",
+        "destination": "server",
+        "application": "https",
+        "action": "permit"
+      }
+    ],
+    "probes": [
+      {
+        "name": "https",
+        "from_zone": "trust",
+        "to_zone": "dmz",
+        "source": "192.0.2.10",
+        "destination": "198.51.100.10",
+        "application": "https",
+        "expected": "permit"
+      },
+      {
+        "name": "ssh",
+        "from_zone": "trust",
+        "to_zone": "dmz",
+        "source": "192.0.2.10",
+        "destination": "198.51.100.10",
+        "application": "ssh",
+        "expected": "deny"
+      }
+    ]
+  },
+  "after": {
+    "objects": {
+      "clients": [
+        "192.0.2.0/24"
+      ],
+      "server": [
+        "198.51.100.10/32"
+      ]
+    },
+    "rules": [
+      {
+        "name": "https-permit",
+        "from_zone": "trust",
+        "to_zone": "dmz",
+        "source": "clients",
+        "destination": "server",
+        "application": "https",
+        "action": "permit"
+      },
+      {
+        "name": "broad-deny",
+        "from_zone": "trust",
+        "to_zone": "dmz",
+        "source": "clients",
+        "destination": "server",
+        "application": "any",
+        "action": "deny"
+      }
+    ],
+    "probes": [
+      {
+        "name": "https",
+        "from_zone": "trust",
+        "to_zone": "dmz",
+        "source": "192.0.2.10",
+        "destination": "198.51.100.10",
+        "application": "https",
+        "expected": "permit"
+      },
+      {
+        "name": "ssh",
+        "from_zone": "trust",
+        "to_zone": "dmz",
+        "source": "192.0.2.10",
+        "destination": "198.51.100.10",
+        "application": "ssh",
+        "expected": "deny"
+      }
+    ]
+  }
+}
