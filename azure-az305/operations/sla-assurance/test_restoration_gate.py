@@ -116,3 +116,32 @@ class RestorationTests(unittest.TestCase):
         d["probes"] = {}
         with self.assertRaises(ValueError):
             evaluate(d)
+
+
+    def test_malformed_probe_records(self):
+        for record in (None, [], "probe", {}, {"path": "private-dns"}):
+            with self.subTest(record=record):
+                d = self.fixture()
+                d["probes"][0] = record
+                with self.assertRaisesRegex(ValueError, "probe must be an object"):
+                    evaluate(d)
+
+    def test_invalid_probe_timestamps(self):
+        for value in (None, 123, [], "invalid", "2026-01-01T00:55:30"):
+            with self.subTest(value=value):
+                d = self.fixture()
+                d["probes"][0]["at"] = value
+                with self.assertRaises(ValueError):
+                    evaluate(d)
+
+    def test_cutoff_boundary(self):
+        d = self.fixture()
+        d["probes"][-1]["at"] = d["as_of"]
+        self.assertEqual(evaluate(d)["decision"], "eligible_for_manual_review")
+
+    def test_owner_confirmation_missing(self):
+        d = self.fixture()
+        del d["owner_confirmed"]
+        result = evaluate(d)
+        self.assertIn("owner confirmation missing", result["reasons"])
+        self.assertFalse(result["closure_authorized"])
