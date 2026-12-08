@@ -64,14 +64,16 @@ def evaluate(data, *, observation_minutes=5, sampling_minutes=1):
         elif len({domains[s["source"]] for t,s in recent}) < 2:
             reasons.append(path + ": insufficient independent sources")
         else:
-            for minute in range(buckets):
-                start = window_start + timedelta(minutes=minute * sampling_minutes)
-                end = start + timedelta(minutes=sampling_minutes)
-                covered = {domains[s["source"]] for t, s in recent
-                           if start <= t and (t < end or (minute == buckets - 1 and t == end))}
-                if len(covered) < 2:
-                    reasons.append(path + ": insufficient sustained coverage")
-                    break
+            coverage = [set() for _ in range(buckets)]
+            step = timedelta(minutes=sampling_minutes)
+            for t, s in recent:
+                if t < window_start:
+                    continue
+                # Exact cutoff belongs to the final bucket; all others are half-open.
+                index = min((t - window_start) // step, buckets - 1)
+                coverage[index].add(domains[s["source"]])
+            if any(len(covered) < 2 for covered in coverage):
+                reasons.append(path + ": insufficient sustained coverage")
     if data.get("monitoring_fresh") is not True:
         reasons.append("monitoring stale")
     if data.get("owner_confirmed") is not True:
