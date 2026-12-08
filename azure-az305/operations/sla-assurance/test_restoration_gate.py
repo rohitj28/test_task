@@ -102,3 +102,17 @@ class RestorationTests(unittest.TestCase):
         self.assertEqual(evaluate(d, observation_minutes=20, sampling_minutes=5)["decision"], "eligible_for_manual_review")
         d["probes"][0]["ok"] = False
         self.assertIn("private-dns: failed probe", evaluate(d, observation_minutes=20, sampling_minutes=5)["reasons"])
+
+    def test_invalid_path_collection(self):
+        for paths in ("private-dns", {"private-dns": True}, [["private-dns"]], ["private-dns", "private-dns"]):
+            with self.subTest(paths=paths):
+                d = self.fixture()
+                d["required_paths"] = paths
+                with self.assertRaises(ValueError):
+                    evaluate(d)
+
+    def test_invalid_probe_collection(self):
+        d = self.fixture()
+        d["probes"] = {}
+        with self.assertRaises(ValueError):
+            evaluate(d)
