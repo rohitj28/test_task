@@ -42,3 +42,7 @@ AI-assisted synthetic reference; runtime validation pending. Require two invento
 
 ### Configurable observation policy
 Run `python restoration_gate.py restoration.json --observation-minutes 4 --sampling-minutes 2` for a synthetic two-bucket example. Expected: eligible for manual review, never automatic closure. Defaults remain five and one minutes. Positive integer intervals must divide the observation duration exactly, capped at 1440 minutes. Failed post-mitigation probes are checked over the greater of ten minutes or the observation duration. Invalid policy exits with CLI status 2; a valid hold decision is JSON, not a process failure. Runtime validation pending. Revert the CLI, regression and documentation changes together if needed.
+
+
+### Malformed evidence and boundary regressions
+AI-assisted synthetic reference; Python 3.10+, runtime validation pending. Run `python -m unittest -v test_restoration_gate`. Individual probe records must be objects containing path, source, ok and at; timestamps must be strings with a timezone. The regression suite also checks the inclusive final cutoff and missing service-owner confirmation. A malformed supplier export is rejected rather than treated as healthy; preserve the original export, request a corrected copy, and rerun against the same cutoff before incident command reviews closure. A valid hold is distinct from invalid input (CLI exit 2). Rollback: revert the validation and associated test/documentation commits; never alter original evidence.
