@@ -1,6 +1,6 @@
 """AI-assisted synthetic offline reference, Python 3.10+."""
 import json
-import sys
+import argparse
 from datetime import timedelta
 from sla import stamp
 
@@ -68,5 +68,15 @@ def evaluate(data, *, observation_minutes=5, sampling_minutes=1):
             "reasons": reasons, "closure_authorized": False}
 
 if __name__ == "__main__":
-    with open(sys.argv[1], encoding="utf-8") as f:
-        print(json.dumps(evaluate(json.load(f)), indent=2))
+    parser = argparse.ArgumentParser(description="Offline restoration evidence gate")
+    parser.add_argument("fixture")
+    parser.add_argument("--observation-minutes", type=int, default=5)
+    parser.add_argument("--sampling-minutes", type=int, default=1)
+    args = parser.parse_args()
+    try:
+        with open(args.fixture, encoding="utf-8") as f:
+            result = evaluate(json.load(f), observation_minutes=args.observation_minutes,
+                              sampling_minutes=args.sampling_minutes)
+    except (ValueError, KeyError, TypeError, OSError) as exc:
+        parser.error(str(exc))
+    print(json.dumps(result, indent=2))
