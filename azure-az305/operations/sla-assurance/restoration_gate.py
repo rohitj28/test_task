@@ -15,10 +15,14 @@ def evaluate(data, *, observation_minutes=5, sampling_minutes=1):
     if restored > cutoff:
         raise ValueError("mitigation after cutoff")
     required = data["required_paths"]
-    if not required or len(set(required)) != len(required):
+    if not isinstance(required, list) or not required:
         raise ValueError("unique required paths needed")
     if any(not isinstance(p, str) or not p.strip() or p != p.strip() for p in required):
         raise ValueError("invalid required path")
+    if len(set(required)) != len(required):
+        raise ValueError("unique required paths needed")
+    if not isinstance(data["probes"], list):
+        raise ValueError("probes must be a list")
     for sample in data["probes"]:
         if sample["path"] not in required:
             raise ValueError("unexpected probe path")
