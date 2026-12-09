@@ -239,3 +239,22 @@ class RestorationTests(unittest.TestCase):
         d = self.fixture()
         d["probes"].append(dict(d["probes"][0], ok=False))
         self.assertEqual(evaluate(d)["reasons"], ["private-dns: failed probe"])
+
+    def test_unknown_source_with_complete_coverage(self):
+        d = self.fixture()
+        d["probes"].append(dict(d["probes"][0], source="unregistered"))
+        self.assertEqual(evaluate(d)["reasons"], ["private-dns: unknown source failure domain"])
+
+    def test_mitigation_after_cutoff_rejected(self):
+        d = self.fixture()
+        d["mitigation_at"] = "2026-01-01T01:00:01Z"
+        with self.assertRaisesRegex(ValueError, "mitigation after cutoff"):
+            evaluate(d)
+
+    def test_truthy_flags_do_not_authorize_review(self):
+        d = self.fixture()
+        d["monitoring_fresh"] = 1
+        d["owner_confirmed"] = "true"
+        result = evaluate(d)
+        self.assertEqual(result["reasons"], ["monitoring stale", "owner confirmation missing"])
+        self.assertFalse(result["closure_authorized"])
