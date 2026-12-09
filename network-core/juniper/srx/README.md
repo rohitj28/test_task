@@ -8,9 +8,9 @@ Failure modes: missing rules, unexpected rules, reversed zones, action drift and
 
 BAU/CAB: collect timestamped evidence through approved read-only processes, reconcile offline, escalate unexpected permits to security ownership, confirm business impact, and retain evidence. No automated remediation. For a separately approved change, preserve the pre-change configuration, agree rollback triggers and validate application connectivity and isolation after restoration. No live device access or employer data.
 
-- [Ordered IPv4 flow probes and named address objects](ORDERED.md): sampled first-match assurance; six regression methods supplied, execution pending.
+- [Ordered IPv4 flow probes and named address objects](ORDERED.md): sampled first-match assurance; regression suite supplied, execution pending.
 
 - [Nested IPv4 address groups](ADDRESS_GROUPS.md): integrated into ordered probes; rejects invalid unused objects.
-- [Pre/post-change CAB gate](CHANGE_GATE.md): sampled change assurance.
+- [Pre/post-change CAB gate](CHANGE_GATE.md): sampled change assurance with timestamp checks in the CLI; use the explicit synthetic replay clock documented in the runbook.
 
 Run all local regression suites with `python -m unittest discover -v` from this directory. Runtime validation pending.
