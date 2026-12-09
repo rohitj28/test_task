@@ -2,9 +2,10 @@
 import ipaddress
 import json
 import sys
+from address_groups import expand
 
 def evaluate(data):
-    objects = data["objects"]
+    objects = expand(data["objects"])
     def networks(name):
         values = objects[name]
         if not isinstance(values, list) or not values:
@@ -18,7 +19,11 @@ def evaluate(data):
         names.add(r["name"])
         rules.append((r, networks(r["source"]), networks(r["destination"])))
     findings = []
+    probe_names = set()
     for probe in data["probes"]:
+        if not probe["name"] or probe["name"] in probe_names:
+            raise ValueError("empty or duplicate probe name")
+        probe_names.add(probe["name"])
         src = ipaddress.IPv4Address(probe["source"])
         dst = ipaddress.IPv4Address(probe["destination"])
         if probe["expected"] not in ("permit", "deny"):
