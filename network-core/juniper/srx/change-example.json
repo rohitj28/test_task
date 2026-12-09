@@ -47,7 +47,8 @@
         "application": "ssh",
         "expected": "deny"
       }
-    ]
+    ],
+    "captured_at": "2026-01-01T10:00:00Z"
   },
   "after": {
     "objects": {
@@ -97,6 +98,7 @@
         "application": "ssh",
         "expected": "deny"
       }
-    ]
+    ],
+    "captured_at": "2026-01-01T10:05:00Z"
   }
 }
