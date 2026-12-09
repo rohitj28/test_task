@@ -30,6 +30,21 @@ class OrderedTests(unittest.TestCase):
         with self.assertRaises(KeyError):
             evaluate(self.data)
 
+    def test_nested_group(self):
+        self.data["objects"]["leaf"] = self.data["objects"]["clients"]
+        self.data["objects"]["clients"] = ["@leaf"]
+        self.assertEqual(evaluate(self.data)[0]["matched"], "broad-deny")
+
+    def test_unused_cycle(self):
+        self.data["objects"]["cycle"] = ["@cycle"]
+        with self.assertRaises(ValueError):
+            evaluate(self.data)
+
+    def test_duplicate_probe(self):
+        self.data["probes"].append(copy.deepcopy(self.data["probes"][0]))
+        with self.assertRaises(ValueError):
+            evaluate(self.data)
+
     def test_empty_probes(self):
         self.data["probes"] = []
         with self.assertRaises(ValueError):
