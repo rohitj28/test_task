@@ -221,3 +221,21 @@ class RestorationTests(unittest.TestCase):
         d["probes"][-2]["at"] = d["as_of"]
         d["probes"][-1]["at"] = d["as_of"]
         self.assertEqual(evaluate(d)["decision"], "eligible_for_manual_review")
+
+    def test_failed_probe_at_lookback_start(self):
+        d = self.fixture()
+        d["probes"].append(dict(path="private-dns", source="client-a",
+                                at="2026-01-01T00:50:00Z", ok=False))
+        self.assertEqual(evaluate(d)["reasons"], ["private-dns: failed probe"])
+
+    def test_failed_probe_before_lookback(self):
+        d = self.fixture()
+        d["mitigation_at"] = "2026-01-01T00:40:00Z"
+        d["probes"].append(dict(path="private-dns", source="client-a",
+                                at="2026-01-01T00:49:59.999999Z", ok=False))
+        self.assertEqual(evaluate(d)["decision"], "eligible_for_manual_review")
+
+    def test_conflicting_duplicate_probe_holds(self):
+        d = self.fixture()
+        d["probes"].append(dict(d["probes"][0], ok=False))
+        self.assertEqual(evaluate(d)["reasons"], ["private-dns: failed probe"])
