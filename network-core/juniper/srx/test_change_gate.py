@@ -9,6 +9,20 @@ class GateTests(unittest.TestCase):
     def setUp(self):
         self.data = json.loads(Path(__file__).with_name("change-example.json").read_text())
 
+    def test_freshness(self):
+        self.data["before"]["captured_at"] = "2026-01-01T10:00:00Z"
+        self.data["after"]["captured_at"] = "2026-01-01T10:05:00Z"
+        self.assertTrue(gate(**self.data, as_of="2026-01-01T10:10:00Z")["approved"])
+        for clock in ("2026-01-01T10:30:00Z", "2026-01-01T10:04:00Z", "2026-01-01T10:10:00"):
+            with self.subTest(clock=clock), self.assertRaises(ValueError):
+                gate(**self.data, as_of=clock)
+
+    def test_reversed_timestamps(self):
+        self.data["before"]["captured_at"] = "2026-01-01T10:06:00Z"
+        self.data["after"]["captured_at"] = "2026-01-01T10:05:00Z"
+        with self.assertRaises(ValueError):
+            gate(**self.data, as_of="2026-01-01T10:10:00Z")
+
     def test_recovery(self):
         result = gate(**self.data)
         self.assertTrue(result["approved"])
