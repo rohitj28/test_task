@@ -1,0 +1,20 @@
+[
+  {
+    "name": "https",
+    "from_zone": "trust",
+    "to_zone": "dmz",
+    "source": "192.0.2.10",
+    "destination": "198.51.100.10",
+    "application": "https",
+    "expected": "permit"
+  },
+  {
+    "name": "ssh",
+    "from_zone": "trust",
+    "to_zone": "dmz",
+    "source": "192.0.2.10",
+    "destination": "198.51.100.10",
+    "application": "ssh",
+    "expected": "deny"
+  }
+]
