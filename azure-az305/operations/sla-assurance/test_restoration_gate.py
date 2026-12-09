@@ -258,3 +258,31 @@ class RestorationTests(unittest.TestCase):
         result = evaluate(d)
         self.assertEqual(result["reasons"], ["monitoring stale", "owner confirmation missing"])
         self.assertFalse(result["closure_authorized"])
+
+    def test_duplicate_successes_cannot_replace_independence(self):
+        d = self.fixture()
+        d["probes"] = [p for p in d["probes"] if p["source"] == "client-a"] * 20
+        self.assertEqual(evaluate(d)["reasons"], ["private-dns: insufficient independent sources"])
+
+    def test_empty_probe_inventory_holds(self):
+        d = self.fixture()
+        d["probes"] = []
+        self.assertEqual(evaluate(d)["reasons"], ["private-dns: insufficient independent sources"])
+
+    def test_future_probe_on_secondary_path_rejected(self):
+        d = self.fixture()
+        d["required_paths"].append("hybrid-vpn")
+        d["probes"].append(dict(path="hybrid-vpn", source="client-a",
+                                at="2026-01-01T01:00:00.000001Z", ok=True))
+        with self.assertRaisesRegex(ValueError, "future probe"):
+            evaluate(d)
+
+    def test_exact_mitigation_at_observation_start(self):
+        d = self.fixture()
+        d["mitigation_at"] = "2026-01-01T00:55:00Z"
+        self.assertEqual(evaluate(d)["decision"], "eligible_for_manual_review")
+
+    def test_mitigation_one_microsecond_late_holds(self):
+        d = self.fixture()
+        d["mitigation_at"] = "2026-01-01T00:55:00.000001Z"
+        self.assertEqual(evaluate(d)["reasons"], ["observation window incomplete"])
