@@ -28,5 +28,24 @@ class ReportTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             report(self.data)
 
+    def test_deadline_exact(self):
+        self.data["next_update"] = self.data["as_of"]
+        self.assertTrue(report(self.data)["update_due"])
+    def test_future_deadline(self):
+        self.data["next_update"] = "2099-01-01T00:00:00Z"
+        self.assertFalse(report(self.data)["update_due"])
+    def test_blank_owner(self):
+        self.data["owner"] = " "
+        with self.assertRaises(ValueError):
+            report(self.data)
+    def test_missing_owner_approval(self):
+        del self.data["verification"]["owner_approval"]
+        with self.assertRaises(ValueError):
+            report(self.data)
+    def test_unsupported_priority(self):
+        self.data["priority"] = "P3"
+        with self.assertRaises(ValueError):
+            report(self.data)
+
 if __name__ == "__main__":
     unittest.main()
