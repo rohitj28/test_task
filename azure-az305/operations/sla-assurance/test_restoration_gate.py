@@ -286,3 +286,23 @@ class RestorationTests(unittest.TestCase):
         d = self.fixture()
         d["mitigation_at"] = "2026-01-01T00:55:00.000001Z"
         self.assertEqual(evaluate(d)["reasons"], ["observation window incomplete"])
+
+    def test_non_boolean_owner_false_holds(self):
+        d = self.fixture()
+        d["owner_confirmed"] = False
+        self.assertEqual(evaluate(d)["reasons"], ["owner confirmation missing"])
+
+    def test_aliases_in_same_domain_per_bucket_hold(self):
+        d = self.fixture()
+        d["source_failure_domains"]["alias-a"] = "zone-a"
+        d["probes"][1]["source"] = "alias-a"
+        self.assertEqual(evaluate(d)["reasons"], ["private-dns: insufficient sustained coverage"])
+
+    def test_missing_secondary_path_evidence_holds(self):
+        d = self.fixture()
+        d["required_paths"].append("hybrid-vpn")
+        self.assertEqual(evaluate(d)["reasons"], ["hybrid-vpn: insufficient independent sources"])
+
+    def test_invalid_sampling_boolean(self):
+        with self.assertRaisesRegex(ValueError, "invalid observation policy"):
+            evaluate(self.fixture(), sampling_minutes=True)
