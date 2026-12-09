@@ -11,6 +11,6 @@ BAU/CAB: collect timestamped evidence through approved read-only processes, reco
 - [Ordered IPv4 flow probes and named address objects](ORDERED.md): sampled first-match assurance; regression suite supplied, execution pending.
 
 - [Nested IPv4 address groups](ADDRESS_GROUPS.md): integrated into ordered probes; rejects invalid unused objects.
-- [Pre/post-change CAB gate](CHANGE_GATE.md): sampled change assurance with timestamp checks in the CLI; use the explicit synthetic replay clock documented in the runbook.
+- [Pre/post-change CAB gate](CHANGE_GATE.md): sampled change assurance with mandatory timestamp and independently supplied probe inventory checks in both CLI and Python API; use the explicit synthetic replay clock documented in the runbook.
 
 Run all local regression suites with `python -m unittest discover -v` from this directory. Runtime validation pending.
