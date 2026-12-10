@@ -18,3 +18,7 @@ Communications escalation: the output includes nonnegative overdue seconds, an i
 ## Supplier acknowledgement gate
 
 Optional `supplier` object: `reference` and `owner` are nonblank strings, `response_due` is a timezone-aware ISO timestamp no earlier than incident opening, and `acknowledged` is an explicit boolean. At or after the deadline an unacknowledged supplier sets `supplier_escalation_required` to true. Acknowledgement suppresses this flag, but does not prove resolution or SLA compliance. Omit the object when no supplier is involved. The report returns the supplier reference, owner, original response deadline and acknowledgement status. All four fields are null when no supplier is involved. Retain the original input for handover; a false acknowledgement is distinct from null (not applicable). See the supplier exercise in the runbook. No notifications are sent.
+
+## Executive decision view
+
+Run `python executive.py example.json` to produce a concise JSON briefing from the same validated snapshot. The view preserves impact, owner, next action and update deadline, and adds `decisions_required` and `closure_authorized` (always false). Communications escalation takes precedence over a routine update reminder; supplier escalation and missing evidence are independent decisions. See [executive regression cases](test_executive.py) and the [runbook](RUNBOOK.md). The view is not an SLA calculation or an independently verified restoration record. Invalid input exits 2; retain the original snapshot for detailed handover.
