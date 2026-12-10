@@ -12,3 +12,5 @@ flowchart LR
 Run from this directory: `python report.py example.json` and `python -m unittest -v`. The JSON output includes elapsed minutes, overdue update flag, service impact, owner, next action and missing restoration evidence. Invalid input exits 2. A restoration candidate is not closure authorization. Evidence flags are assertions supplied by operators, not independently verified telemetry. Priority is supplied by the incident commander, not inferred. No SLA compliance claim is made. Rollback: revert the code commit and retain the original incident record. Never put customer data in this repository.
 
 See [runbook](RUNBOOK.md) for the synthetic incident exercise.
+
+Communications escalation: the output includes nonnegative overdue seconds, an illustrative threshold (P1: 5 minutes; P2: 15 minutes), and an escalation flag inclusive of the threshold. At the exact update deadline, the update is due but not yet escalated. These thresholds are synthetic policy assumptions, not contractual SLAs. The flag does not send notifications.
