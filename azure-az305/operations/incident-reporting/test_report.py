@@ -69,5 +69,42 @@ class ReportTests(unittest.TestCase):
         self.data["next_update"] = "2026-01-01T12:45:00Z"
         self.assertEqual(report(self.data)["update_overdue_seconds"], 0)
 
+
+    def supplier(self):
+        self.data["supplier"] = {"reference": "SYN-001", "owner": "Synthetic carrier", "response_due": self.data["as_of"], "acknowledged": False}
+        return self.data["supplier"]
+
+    def test_supplier_exact_deadline(self):
+        self.supplier()
+        self.assertTrue(report(self.data)["supplier_escalation_required"])
+
+    def test_supplier_acknowledged(self):
+        self.supplier()["acknowledged"] = True
+        self.assertFalse(report(self.data)["supplier_escalation_required"])
+
+    def test_supplier_future_deadline(self):
+        self.supplier()["response_due"] = "2026-01-01T12:30:01Z"
+        self.assertFalse(report(self.data)["supplier_escalation_required"])
+
+    def test_supplier_invalid_boolean(self):
+        self.supplier()["acknowledged"] = "false"
+        with self.assertRaises(ValueError):
+            report(self.data)
+
+    def test_supplier_invalid_chronology(self):
+        self.supplier()["response_due"] = "2026-01-01T11:59:59Z"
+        with self.assertRaises(ValueError):
+            report(self.data)
+
+    def test_supplier_blank_reference(self):
+        self.supplier()["reference"] = " "
+        with self.assertRaises(ValueError):
+            report(self.data)
+
+    def test_supplier_optional(self):
+        result = report(self.data)
+        self.assertIsNone(result["supplier_reference"])
+        self.assertFalse(result["supplier_escalation_required"])
+
 if __name__ == "__main__":
     unittest.main()
