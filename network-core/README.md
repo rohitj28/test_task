@@ -39,6 +39,8 @@ Public engineering references for infrastructure architects and network engineer
 
 - [BGP export and alternate-path assurance](routing/bgp-assurance): per-peer exact export intent, missing snapshots and approved failover paths; fifteen regression methods supplied, execution pending.
 
+- [Dependency-aware alert correlation](operations/incident-triage/ALERT-TOPOLOGY.md): direct and transitive candidate analysis, cycle rejection and offline regression suites; execution pending. Correlation is not causal proof.
+
 ## Engineering assurance
 AI-assisted reference implementations using synthetic topologies. Device validation and full-portfolio Python test execution pending; individual suite results are noted above or in their runbooks. Platform versions are design targets, not certified compatibility. Review prerequisites, security controls, change approval and rollback before any use. No production configurations, credentials or live device access. Live Meraki integration and additional automation are planned coverage.
 
