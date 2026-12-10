@@ -3,6 +3,8 @@ from alert_correlation import correlate
 
 def expand_topology(dependencies):
     """Validate a directed acyclic dependency graph and return ancestor sets."""
+    if not isinstance(dependencies, dict):
+        raise ValueError("topology must be a dictionary")
     graph = {}
     for node, parents in dependencies.items():
         if not isinstance(node, str) or not node or not isinstance(parents, list):
