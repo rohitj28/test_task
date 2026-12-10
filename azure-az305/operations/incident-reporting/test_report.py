@@ -47,5 +47,27 @@ class ReportTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             report(self.data)
 
+    def test_exact_deadline_not_escalated(self):
+        result = report(self.data)
+        self.assertEqual(result["update_overdue_seconds"], 0)
+        self.assertFalse(result["communications_escalation_required"])
+
+    def test_p1_escalation_boundary(self):
+        self.data["as_of"] = "2026-01-01T12:35:00Z"
+        self.assertTrue(report(self.data)["communications_escalation_required"])
+
+    def test_p1_before_boundary(self):
+        self.data["as_of"] = "2026-01-01T12:34:59Z"
+        self.assertFalse(report(self.data)["communications_escalation_required"])
+
+    def test_p2_escalation_boundary(self):
+        self.data["priority"] = "P2"
+        self.data["as_of"] = "2026-01-01T12:45:00Z"
+        self.assertTrue(report(self.data)["communications_escalation_required"])
+
+    def test_future_deadline_zero_overdue(self):
+        self.data["next_update"] = "2026-01-01T12:45:00Z"
+        self.assertEqual(report(self.data)["update_overdue_seconds"], 0)
+
 if __name__ == "__main__":
     unittest.main()
