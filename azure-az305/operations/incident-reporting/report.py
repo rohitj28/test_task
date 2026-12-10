@@ -20,6 +20,20 @@ def report(data):
     for key in ("service", "impact", "owner", "next_action"):
         if not isinstance(data[key], str) or not data[key].strip():
             raise ValueError("Missing " + key)
+    supplier = data.get("supplier")
+    supplier_overdue = False
+    if supplier is not None:
+        if not isinstance(supplier, dict):
+            raise ValueError("Invalid supplier record")
+        for key in ("reference", "owner"):
+            if not isinstance(supplier.get(key), str) or not supplier[key].strip():
+                raise ValueError("Missing supplier " + key)
+        deadline = stamp(supplier["response_due"])
+        if deadline < opened:
+            raise ValueError("Supplier deadline before incident")
+        if type(supplier.get("acknowledged")) is not bool:
+            raise ValueError("Explicit supplier acknowledgement required")
+        supplier_overdue = not supplier["acknowledged"] and now >= deadline
     evidence = data["verification"]
     if not isinstance(evidence, dict) or any(type(evidence.get(k)) is not bool for k in ("telemetry", "service_probe", "owner_approval")):
         raise ValueError("Explicit boolean evidence required")
@@ -27,7 +41,9 @@ def report(data):
     overdue_seconds = max(0, (now-due).total_seconds())
     # Illustrative communications thresholds, not contractual SLA targets.
     threshold = 5 if data["priority"] == "P1" else 15
-    return {"update_overdue_seconds": overdue_seconds,
+    return {"supplier_escalation_required": supplier_overdue,
+            "supplier_reference": supplier["reference"] if supplier is not None else None,
+            "update_overdue_seconds": overdue_seconds,
             "communications_escalation_required": overdue_seconds >= threshold * 60,
             "communications_escalation_threshold_minutes": threshold,
             "priority": data["priority"], "service": data["service"],
