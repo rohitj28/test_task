@@ -43,6 +43,9 @@ def report(data):
     threshold = 5 if data["priority"] == "P1" else 15
     return {"supplier_escalation_required": supplier_overdue,
             "supplier_reference": supplier["reference"] if supplier is not None else None,
+            "supplier_owner": supplier["owner"] if supplier is not None else None,
+            "supplier_response_due": supplier["response_due"] if supplier is not None else None,
+            "supplier_acknowledged": supplier["acknowledged"] if supplier is not None else None,
             "update_overdue_seconds": overdue_seconds,
             "communications_escalation_required": overdue_seconds >= threshold * 60,
             "communications_escalation_threshold_minutes": threshold,
