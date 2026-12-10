@@ -14,3 +14,7 @@ Run from this directory: `python report.py example.json` and `python -m unittest
 See [runbook](RUNBOOK.md) for the synthetic incident exercise.
 
 Communications escalation: the output includes nonnegative overdue seconds, an illustrative threshold (P1: 5 minutes; P2: 15 minutes), and an escalation flag inclusive of the threshold. At the exact update deadline, the update is due but not yet escalated. These thresholds are synthetic policy assumptions, not contractual SLAs. The flag does not send notifications.
+
+## Supplier acknowledgement gate
+
+Optional `supplier` object: `reference` and `owner` are nonblank strings, `response_due` is a timezone-aware ISO timestamp no earlier than incident opening, and `acknowledged` is an explicit boolean. At or after the deadline an unacknowledged supplier sets `supplier_escalation_required` to true. Acknowledgement suppresses this flag, but does not prove resolution or SLA compliance. Omit the object when no supplier is involved. The report returns the supplier reference, not the supplier owner; retain the original input for handover. See the supplier exercise in the runbook. No notifications are sent.
