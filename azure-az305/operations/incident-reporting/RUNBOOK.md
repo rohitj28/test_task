@@ -12,3 +12,7 @@ AI-assisted reference, not a real incident. A test order API loses access to a p
 8. RCA: distinguish confirmed cause from hypotheses; assign corrective actions and due dates. Review DNS change tests and monitoring coverage.
 
 Expected sample output: 30 elapsed minutes, update due, investigating, missing service_probe and owner_approval. No deployment or live incident actions are performed.
+
+## Communications escalation exercise
+
+Advance the synthetic snapshot to 12:34:59 UTC: P1 update overdue, escalation false. At 12:35:00 UTC escalation becomes true. For P2 the equivalent boundary is 12:45:00 UTC. The communications owner should notify the incident commander, record the missed update and publish a reviewed update. Do not reset the deadline until an update has actually been issued. Retain the original timeline for RCA.
