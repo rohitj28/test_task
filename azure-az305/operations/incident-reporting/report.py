@@ -24,7 +24,13 @@ def report(data):
     if not isinstance(evidence, dict) or any(type(evidence.get(k)) is not bool for k in ("telemetry", "service_probe", "owner_approval")):
         raise ValueError("Explicit boolean evidence required")
     restored = all(evidence[k] for k in ("telemetry", "service_probe", "owner_approval"))
-    return {"priority": data["priority"], "service": data["service"],
+    overdue_seconds = max(0, (now-due).total_seconds())
+    # Illustrative communications thresholds, not contractual SLA targets.
+    threshold = 5 if data["priority"] == "P1" else 15
+    return {"update_overdue_seconds": overdue_seconds,
+            "communications_escalation_required": overdue_seconds >= threshold * 60,
+            "communications_escalation_threshold_minutes": threshold,
+            "priority": data["priority"], "service": data["service"],
             "impact": data["impact"], "owner": data["owner"],
             "next_action": data["next_action"], "next_update": data["next_update"],
             "update_due": now >= due, "elapsed_minutes": int((now-opened).total_seconds()//60),
