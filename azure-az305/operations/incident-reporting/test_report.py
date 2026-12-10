@@ -106,5 +106,21 @@ class ReportTests(unittest.TestCase):
         self.assertIsNone(result["supplier_reference"])
         self.assertFalse(result["supplier_escalation_required"])
 
+    def test_supplier_handover_fields(self):
+        supplier = self.supplier()
+        result = report(self.data)
+        self.assertEqual(result["supplier_owner"], supplier["owner"])
+        self.assertEqual(result["supplier_response_due"], supplier["response_due"])
+        self.assertIs(result["supplier_acknowledged"], False)
+
+    def test_supplier_handover_acknowledged(self):
+        self.supplier()["acknowledged"] = True
+        self.assertIs(report(self.data)["supplier_acknowledged"], True)
+
+    def test_supplier_handover_absent(self):
+        result = report(self.data)
+        for key in ("supplier_owner", "supplier_response_due", "supplier_acknowledged"):
+            self.assertIsNone(result[key])
+
 if __name__ == "__main__":
     unittest.main()
