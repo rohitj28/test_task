@@ -16,3 +16,9 @@ Expected sample output: 30 elapsed minutes, update due, investigating, missing s
 ## Communications escalation exercise
 
 Advance the synthetic snapshot to 12:34:59 UTC: P1 update overdue, escalation false. At 12:35:00 UTC escalation becomes true. For P2 the equivalent boundary is 12:45:00 UTC. The communications owner should notify the incident commander, record the missed update and publish a reviewed update. Do not reset the deadline until an update has actually been issued. Retain the original timeline for RCA.
+
+## Supplier coordination exercise
+
+Use a synthetic incident opened at 12:00 UTC and supplier record `{"reference":"SYN-001","owner":"Test supplier liaison","response_due":"2026-12-10T12:20:00Z","acknowledged":false}` (use the same date for incident opening). At 12:19:59 expect no supplier escalation; at 12:20:00 expect escalation. Change acknowledgement to true and expect no supplier escalation. A deadline before opening or a string acknowledgement must be rejected. Run `python -m unittest -v` to exercise regression coverage; these expected results are not a recorded test execution.
+
+When flagged, the liaison records the ticket, contact attempt, next response deadline and escalation owner; the commander reviews business impact and updates stakeholders. Keep the original missed deadline in the timeline. Acknowledgement is not restoration: require independent service probes, telemetry and service-owner approval. If the reporting tool fails, use a manually reviewed incident log and preserve the original snapshot. For rollback revert the relevant code commit; do not erase incident evidence. No actual supplier contact or Azure change is authorized by this exercise.
