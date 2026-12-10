@@ -21,3 +21,11 @@ class TopologyTests(unittest.TestCase):
     def test_missing_intermediate_alert(self):
         events = [dict(id='1',node='wan',time='2026-01-01T00:00:00Z'),dict(id='2',node='app',time='2026-01-01T00:01:00Z')]
         self.assertEqual(correlate_transitive(events,{'app':['router'],'router':['wan']})['2'], ['1'])
+
+    def test_invalid_container(self):
+        for value in (None, [], 'wan', 42):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                expand_topology(value)
+
+    def test_duplicate_parent(self):
+        self.assertEqual(expand_topology({'app':['wan','wan']})['app'], ['wan'])
