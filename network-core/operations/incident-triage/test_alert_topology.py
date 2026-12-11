@@ -29,3 +29,8 @@ class TopologyTests(unittest.TestCase):
 
     def test_duplicate_parent(self):
         self.assertEqual(expand_topology({'app':['wan','wan']})['app'], ['wan'])
+
+    def test_blank_identifiers(self):
+        for graph in ({'  ': []}, {'app': ['\t']}, {'\n': ['wan']}):
+            with self.subTest(graph=graph), self.assertRaises(ValueError):
+                expand_topology(graph)
