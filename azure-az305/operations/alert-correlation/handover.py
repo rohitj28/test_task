@@ -5,9 +5,10 @@ from correlate import correlate
 
 def handover(data):
     groups = correlate(data)
-    owners = data["owners"]
+    owners = data.get("owners")
     if not isinstance(owners, dict) or any(
-        not isinstance(v, str) or not v.strip() for v in owners.values()
+        not isinstance(k, str) or not k.strip() or not isinstance(v, str) or not v.strip()
+        for k, v in owners.items()
     ):
         raise ValueError("invalid owner inventory")
     return [{
