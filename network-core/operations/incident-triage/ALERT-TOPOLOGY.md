@@ -22,3 +22,9 @@ The transitive engine defaults to 1,000 distinct nodes (including implicit paren
 Events must be a list of dictionaries with nonblank string id, node and time fields. IDs must be unique and timestamps timezone-aware ISO 8601. The correlation window is a nonnegative integer in seconds. Do not treat a rejected snapshot as evidence of healthy service.
 
 Regression command: `python -m unittest -v test_alert_topology test_event_schema test_alert_correlation test_alert_boundaries`. Record the actual result before promoting maturity.
+
+## Indexed correlation and operational evidence
+
+The correlator groups alerts by node, sorts timezone-aware timestamps, and uses binary searches for the inclusive interval [event time minus window, event time]. Candidate IDs are sorted; future alerts and same-node dependencies are excluded. Index construction costs O(E log E) in the worst case for E events; lookup cost depends on dependency fan-out and matching output size. Dense alert storms can still generate quadratic output. No measured performance claim is made.
+
+Synthetic P1 exercise: WAN alarm at 00:00 UTC, application alarm at 00:05 UTC, unrelated alarm at 00:05 UTC, and WAN recovery alarm at 00:05:01 UTC. With a 300-second window, the first WAN alarm is a candidate, not the future recovery or unrelated alarm. Incident command should assign a network owner, confirm application impact independently, record supplier ticket and next update deadline, and retain the original alert evidence. If correlation fails, revert to manual timestamp and dependency review; never suppress or close alerts automatically.
