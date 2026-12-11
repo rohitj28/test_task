@@ -1,0 +1,20 @@
+{
+  "as_of": "2026-01-01T12:00:00Z",
+  "owners": {
+    "private-dns": "synthetic-platform-team"
+  },
+  "alerts": [
+    {
+      "id": "a1",
+      "service": "private-dns",
+      "signal": "availability",
+      "observed_at": "2026-01-01T11:55:00Z"
+    },
+    {
+      "id": "a2",
+      "service": "hybrid-vpn",
+      "signal": "dependency",
+      "observed_at": "2026-01-01T11:58:00Z"
+    }
+  ]
+}
