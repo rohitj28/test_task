@@ -1,5 +1,7 @@
 """AI-assisted synthetic reference; offline Python 3.10+."""
 from datetime import datetime, timedelta
+from bisect import bisect_left, bisect_right
+from collections import defaultdict
 
 def correlate(events, dependencies, window_seconds=300):
     """Return candidate upstream alerts per downstream alert; never infer causality."""
@@ -18,11 +20,28 @@ def correlate(events, dependencies, window_seconds=300):
         if stamp.utcoffset() is None or event["id"] in parsed:
             raise ValueError("naive timestamp or duplicate ID")
         parsed[event["id"]] = (event, stamp)
-    result = {}
+    by_node = defaultdict(list)
     for key, (event, stamp) in parsed.items():
-        upstream = set(dependencies.get(event["node"], []))
-        result[key] = sorted(other for other, (candidate, earlier) in parsed.items()
-                             if other != key and candidate["node"] in upstream
-                             and candidate["node"] != event["node"]
-                             and timedelta(0) <= stamp-earlier <= timedelta(seconds=window_seconds))
+        by_node[event["node"]].append((stamp, key))
+    indexes = {}
+    for node, entries in by_node.items():
+        entries.sort()
+        indexes[node] = ([stamp for stamp, _ in entries], entries)
+    result = {}
+    window = timedelta(seconds=window_seconds)
+    for key, (event, stamp) in parsed.items():
+        upstream = set(dependencies.get(event["node"], [])) - {event["node"]}
+        try:
+            lower = stamp - window
+        except OverflowError:
+            lower = None
+        matches = []
+        for node in upstream:
+            if node not in indexes:
+                continue
+            times, entries = indexes[node]
+            lo = 0 if lower is None else bisect_left(times, lower)
+            hi = bisect_right(times, stamp)
+            matches.extend(other for _, other in entries[lo:hi])
+        result[key] = sorted(matches)
     return result
