@@ -7,9 +7,9 @@ def expand_topology(dependencies):
         raise ValueError("topology must be a dictionary")
     graph = {}
     for node, parents in dependencies.items():
-        if not isinstance(node, str) or not node or not isinstance(parents, list):
+        if not isinstance(node, str) or not node.strip() or not isinstance(parents, list):
             raise ValueError("invalid topology")
-        if any(not isinstance(parent, str) or not parent for parent in parents):
+        if any(not isinstance(parent, str) or not parent.strip() for parent in parents):
             raise ValueError("invalid parent")
         graph[node] = set(parents)
     for parent in set().union(*graph.values()):
