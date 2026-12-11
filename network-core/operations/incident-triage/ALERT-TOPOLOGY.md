@@ -14,3 +14,11 @@ Run `python -m unittest -v test_alert_topology test_alert_correlation test_alert
 Confirm topology ownership and snapshot age. Reject cyclic graphs and escalate inventory defects. Compare candidates with carrier tickets, routing telemetry and application probes. Record confirmed impact, technical owner, next stakeholder update and evidence gaps. Do not suppress alarms or close incidents based on correlation. Verify service and redundancy independently. Roll back by using the unchanged direct correlator; no device changes occur.
 
 Limitations: graph expansion can consume quadratic memory on dense topologies; use bounded offline inventories. Missing edges cause false negatives; obsolete edges cause false positives. No live integration or contractual SLA inference.
+
+## Resource guardrails and schema
+
+The transitive engine defaults to 1,000 distinct nodes (including implicit parents), 10,000 input edge entries (including duplicates), and 100,000 expanded ancestor pairs. These are synthetic lab defaults, not measured production capacity. Direct calls to expand_topology can override them with nonnegative integer keyword arguments. A limit breach raises ValueError without returning a partial graph. Split inventories only along verified dependency boundaries; otherwise escalate to the inventory owner and use direct correlation with an explicit evidence-gap note.
+
+Events must be a list of dictionaries with nonblank string id, node and time fields. IDs must be unique and timestamps timezone-aware ISO 8601. The correlation window is a nonnegative integer in seconds. Do not treat a rejected snapshot as evidence of healthy service.
+
+Regression command: `python -m unittest -v test_alert_topology test_event_schema test_alert_correlation test_alert_boundaries`. Record the actual result before promoting maturity.
