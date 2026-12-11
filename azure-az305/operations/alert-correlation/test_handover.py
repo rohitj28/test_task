@@ -31,3 +31,18 @@ class HandoverTests(unittest.TestCase):
     def test_stale_alert_not_closure(self):
         self.data["alerts"][0]["observed_at"] = "2026-01-01T11:00:00Z"
         self.assertEqual(handover(self.data), [])
+
+    def test_missing_inventory(self):
+        del self.data["owners"]
+        with self.assertRaises(ValueError):
+            handover(self.data)
+
+    def test_blank_service_key(self):
+        self.data["owners"] = {" ": "synthetic-team"}
+        with self.assertRaises(ValueError):
+            handover(self.data)
+
+    def test_non_mapping_inventory(self):
+        self.data["owners"] = []
+        with self.assertRaises(ValueError):
+            handover(self.data)
