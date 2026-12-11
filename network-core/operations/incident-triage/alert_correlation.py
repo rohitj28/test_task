@@ -7,6 +7,18 @@ def correlate(events, dependencies, window_seconds=300):
     """Return candidate upstream alerts per downstream alert; never infer causality."""
     if type(window_seconds) is not int or window_seconds < 0:
         raise ValueError("invalid window")
+    if not isinstance(dependencies, dict) or any(
+        not isinstance(node, str) or not node.strip()
+        or not isinstance(upstream, (list, tuple))
+        or any(not isinstance(parent, str) or not parent.strip()
+               for parent in upstream)
+        for node, upstream in dependencies.items()
+    ):
+        raise ValueError("dependencies must map nonblank nodes to lists or tuples of nonblank nodes")
+    try:
+        window = timedelta(seconds=window_seconds)
+    except OverflowError as exc:
+        raise ValueError("window exceeds timedelta range") from exc
     if not isinstance(events, list):
         raise ValueError("events must be a list")
     parsed = {}
@@ -28,7 +40,6 @@ def correlate(events, dependencies, window_seconds=300):
         entries.sort()
         indexes[node] = ([stamp for stamp, _ in entries], entries)
     result = {}
-    window = timedelta(seconds=window_seconds)
     for key, (event, stamp) in parsed.items():
         upstream = set(dependencies.get(event["node"], [])) - {event["node"]}
         try:
