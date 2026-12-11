@@ -43,3 +43,5 @@ The landing-zone assurance suite recorded 67 passing tests in each of Python 3.1
 - [Multi-window SLO burn-rate monitoring](operations/sla-assurance/burn_rate.py): five- and sixty-minute evidence gates, [synthetic KQL](operations/sla-assurance/burn_rate.kql) and boundary regressions; runtime validation pending.
 
 - [Restoration evidence assurance](operations/sla-assurance/RESTORATION.md): per-path post-mitigation probes, evidence input validation and manual incident closure review; runtime validation pending.
+
+- [Alert ownership and operational handover](operations/alert-correlation/HANDOVER.md): ownership validation, escalation recommendations and manual closure safeguards; runtime validation pending.
