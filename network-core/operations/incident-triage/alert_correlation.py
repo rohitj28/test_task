@@ -5,8 +5,15 @@ def correlate(events, dependencies, window_seconds=300):
     """Return candidate upstream alerts per downstream alert; never infer causality."""
     if type(window_seconds) is not int or window_seconds < 0:
         raise ValueError("invalid window")
+    if not isinstance(events, list):
+        raise ValueError("events must be a list")
     parsed = {}
     for event in events:
+        if not isinstance(event, dict) or any(
+            not isinstance(event.get(field), str) or not event[field].strip()
+            for field in ("id", "node", "time")
+        ):
+            raise ValueError("event requires nonblank id, node and time strings")
         stamp = datetime.fromisoformat(event["time"].replace("Z", "+00:00"))
         if stamp.utcoffset() is None or event["id"] in parsed:
             raise ValueError("naive timestamp or duplicate ID")
