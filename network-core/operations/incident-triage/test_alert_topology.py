@@ -34,3 +34,19 @@ class TopologyTests(unittest.TestCase):
         for graph in ({'  ': []}, {'app': ['\t']}, {'\n': ['wan']}):
             with self.subTest(graph=graph), self.assertRaises(ValueError):
                 expand_topology(graph)
+
+    def test_resource_limits(self):
+        graph = {'app': ['router'], 'router': ['wan']}
+        for limits in (dict(max_nodes=2), dict(max_edges=1), dict(max_pairs=2)):
+            with self.subTest(limits=limits), self.assertRaises(ValueError):
+                expand_topology(graph, **limits)
+        self.assertEqual(expand_topology(graph, max_nodes=3, max_edges=2, max_pairs=3)['app'], ['router', 'wan'])
+
+    def test_duplicate_edges_count_towards_input_limit(self):
+        with self.assertRaises(ValueError):
+            expand_topology({'app': ['wan', 'wan']}, max_edges=1)
+
+    def test_invalid_limits(self):
+        for value in (-1, True, 1.5):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                expand_topology({}, max_nodes=value)
