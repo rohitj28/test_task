@@ -12,6 +12,8 @@ def utc(value):
     return t
 
 def review(data):
+    if not isinstance(data, dict) or not {"as_of", "tickets"} <= data.keys():
+        raise ValueError("export requires as_of and tickets")
     now = utc(data["as_of"])
     if not isinstance(data["tickets"], list):
         raise ValueError("tickets must be a list")
@@ -20,6 +22,8 @@ def review(data):
     for ticket in data["tickets"]:
         if not isinstance(ticket, dict):
             raise ValueError("ticket must be an object")
+        if not {"id", "opened_at", "next_update_due"} <= ticket.keys():
+            raise ValueError("ticket requires id, opened_at and next_update_due")
         key = ticket["id"]
         if not isinstance(key, str) or not key.strip() or key.strip() in seen:
             raise ValueError("invalid or duplicate ticket ID")
