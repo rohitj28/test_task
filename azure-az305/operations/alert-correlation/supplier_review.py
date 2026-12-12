@@ -37,9 +37,15 @@ def review(data):
         if owner is not None and not isinstance(owner, str):
             raise ValueError("invalid owner")
         owner_missing = not bool(owner and owner.strip())
+        reasons = []
+        if owner_missing:
+            reasons.append("OWNER_MISSING")
+        if now >= deadline:
+            reasons.append("UPDATE_DUE")
         results.append({"id": key, "owner_missing": owner_missing,
+                        "reasons": reasons,
                         "update_due": now >= deadline,
-                        "action": "escalate" if owner_missing or now >= deadline else "track",
+                        "action": "escalate" if reasons else "track",
                         "closure_authorized": False})
     return results
 
