@@ -13,12 +13,17 @@ def utc(value):
 
 def review(data):
     now = utc(data["as_of"])
+    if not isinstance(data["tickets"], list):
+        raise ValueError("tickets must be a list")
     seen = set()
     results = []
     for ticket in data["tickets"]:
+        if not isinstance(ticket, dict):
+            raise ValueError("ticket must be an object")
         key = ticket["id"]
-        if not isinstance(key, str) or not key.strip() or key in seen:
+        if not isinstance(key, str) or not key.strip() or key.strip() in seen:
             raise ValueError("invalid or duplicate ticket ID")
+        key = key.strip()
         seen.add(key)
         opened = utc(ticket["opened_at"])
         deadline = utc(ticket["next_update_due"])
