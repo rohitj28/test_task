@@ -14,3 +14,6 @@ This is not causal correlation or an Azure API integration. Service mapping must
 
 ## Ownership handover
 Run `python handover.py handover.json` using synthetic inputs. See [handover runbook](HANDOVER.md). The owner inventory must be a mapping of nonblank service names to nonblank team names; missing or malformed inventory is rejected. Unknown services require human ownership assignment. An empty result never authorizes closure. Maturity: implemented; runtime regression execution pending.
+
+## Supplier assurance
+See [supplier runbook](SUPPLIER.md) for deadline and ownership checks, escalation reason codes and freshness-gated briefings. Use `python -m unittest -v test_supplier_review test_supplier_briefing` to validate both modules. Synthetic evidence only; no automatic notifications or closure. Maturity: implemented, runtime validation pending.
