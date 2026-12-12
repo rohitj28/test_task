@@ -2,14 +2,15 @@
 
 Run python benchmark_correlation.py --events 1000 from this directory.
 Measures local elapsed time, not production capacity. Candidate counts
-are checked against an independent reference on a bounded sample.
+are checked against an independent reference for sampled downstream alerts
+against the full upstream population.
 """
 import argparse
 import random
 from datetime import datetime, timedelta, timezone
 from time import perf_counter
 from alert_correlation import correlate
-from test_correlation_differential import reference
+from test_correlation_differential import reference_sample as reference
 
 
 def snapshot(count, seed=42):
@@ -29,11 +30,11 @@ def measure(count):
     events = snapshot(count)
     deps = {"app": ["wan", "edge"], "dns": ["wan"]}
     sample = events[:200]
-    if correlate(sample, deps, 300) != reference(sample, deps, 300):
-        raise RuntimeError("reference mismatch; quarantine results")
     start = perf_counter()
     result = correlate(events, deps, 300)
     elapsed = perf_counter() - start
+    if {e['id']: result[e['id']] for e in sample} != reference(events, deps, 300, sample):
+        raise RuntimeError("reference mismatch; quarantine results")
     return {"events": count, "candidate_pairs": sum(map(len, result.values())),
             "elapsed_seconds": elapsed, "reference_sample": len(sample)}
 
