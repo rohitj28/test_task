@@ -76,3 +76,18 @@ class SupplierTests(unittest.TestCase):
                 del ticket[field]
                 with self.assertRaises(ValueError):
                     review(dict(self.data, tickets=[ticket]))
+
+    def test_reason_codes(self):
+        ticket = self.data["tickets"][0]
+        for owner, due, expected in [
+            ("duty", "12:00", ["UPDATE_DUE"]),
+            (None, "12:01", ["OWNER_MISSING"]),
+            (None, "12:00", ["OWNER_MISSING", "UPDATE_DUE"]),
+            ("duty", "12:01", []),
+        ]:
+            with self.subTest(owner=owner, due=due):
+                ticket["owner"] = owner
+                ticket["next_update_due"] = f"2026-01-01T{due}:00Z"
+                result = review(self.data)[0]
+                self.assertEqual(result["reasons"], expected)
+                self.assertEqual(result["action"], "escalate" if expected else "track")
