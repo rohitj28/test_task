@@ -25,9 +25,10 @@ def review(data):
         owner = ticket.get("owner")
         if owner is not None and not isinstance(owner, str):
             raise ValueError("invalid owner")
-        results.append({"id": key, "owner_missing": not bool(owner and owner.strip()),
+        owner_missing = not bool(owner and owner.strip())
+        results.append({"id": key, "owner_missing": owner_missing,
                         "update_due": now >= deadline,
-                        "action": "escalate" if now >= deadline else "track",
+                        "action": "escalate" if owner_missing or now >= deadline else "track",
                         "closure_authorized": False})
     return results
 
