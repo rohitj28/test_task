@@ -15,6 +15,15 @@ class SupplierTests(unittest.TestCase):
     def test_owner(self):
         self.data["tickets"][0]["owner"]=" "
         self.assertTrue(review(self.data)[0]["owner_missing"])
+    def test_unowned_before_deadline(self):
+        self.data["tickets"][0]["next_update_due"]="2026-01-01T12:15:00Z"
+        for owner in (None, "", " "):
+            with self.subTest(owner=owner):
+                self.data["tickets"][0]["owner"]=owner
+                result=review(self.data)[0]
+                self.assertFalse(result["update_due"])
+                self.assertEqual(result["action"], "escalate")
+                self.assertFalse(result["closure_authorized"])
     def test_duplicate(self):
         self.data["tickets"] *= 2
         with self.assertRaises(ValueError): review(self.data)
