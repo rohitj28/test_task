@@ -35,3 +35,17 @@ class SupplierTests(unittest.TestCase):
     def test_chronology(self):
         self.data["tickets"][0]["opened_at"]="2026-01-01T13:00:00Z"
         with self.assertRaises(ValueError): review(self.data)
+
+    def test_non_string_timestamp(self):
+        for value in (None, 123, []):
+            with self.subTest(value=value):
+                self.data["as_of"] = value
+                with self.assertRaises(ValueError): review(self.data)
+
+    def test_offset_equivalence(self):
+        self.data["as_of"] = "2026-01-01T13:00:00+01:00"
+        self.assertTrue(review(self.data)[0]["update_due"])
+
+    def test_deadline_before_open(self):
+        self.data["tickets"][0]["next_update_due"] = "2026-01-01T10:59:00Z"
+        with self.assertRaises(ValueError): review(self.data)
