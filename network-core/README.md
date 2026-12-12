@@ -41,6 +41,8 @@ Public engineering references for infrastructure architects and network engineer
 
 - [Dependency-aware alert correlation](operations/incident-triage/ALERT-TOPOLOGY.md): direct and transitive candidate analysis, cycle rejection and offline regression suites; execution pending. Correlation is not causal proof.
 
+- [Synthetic correlation benchmark](operations/incident-triage/benchmark_correlation.py): deterministic offline workloads, bounded independent reference comparison and mismatch quarantine; [six regression methods](operations/incident-triage/test_benchmark_correlation.py) supplied, runtime validation pending. The 10,000-event guardrail is not a production capacity rating.
+
 ## Engineering assurance
 AI-assisted reference implementations using synthetic topologies. Device validation and full-portfolio Python test execution pending; individual suite results are noted above or in their runbooks. Platform versions are design targets, not certified compatibility. Review prerequisites, security controls, change approval and rollback before any use. No production configurations, credentials or live device access. Live Meraki integration and additional automation are planned coverage.
 
