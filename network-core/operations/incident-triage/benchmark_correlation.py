@@ -1,0 +1,45 @@
+"""AI-assisted synthetic reference, Python 3.10+. No live inputs.
+
+Run python benchmark_correlation.py --events 1000 from this directory.
+Measures local elapsed time, not production capacity. Candidate counts
+are checked against an independent reference on a bounded sample.
+"""
+import argparse
+import random
+from datetime import datetime, timedelta, timezone
+from time import perf_counter
+from alert_correlation import correlate
+from test_correlation_differential import reference
+
+
+def snapshot(count, seed=42):
+    if type(count) is not int or not 0 <= count <= 10000:
+        raise ValueError("count must be an integer in 0..10000")
+    rng = random.Random(seed)
+    epoch = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    nodes = ["wan", "edge", "app", "dns"]
+    return [
+        {"id": str(i), "node": rng.choice(nodes),
+         "time": (epoch + timedelta(seconds=rng.randrange(86400))).isoformat()}
+        for i in range(count)
+    ]
+
+
+def measure(count):
+    events = snapshot(count)
+    deps = {"app": ["wan", "edge"], "dns": ["wan"]}
+    sample = events[:200]
+    if correlate(sample, deps, 300) != reference(sample, deps, 300):
+        raise RuntimeError("reference mismatch; quarantine results")
+    start = perf_counter()
+    result = correlate(events, deps, 300)
+    elapsed = perf_counter() - start
+    return {"events": count, "candidate_pairs": sum(map(len, result.values())),
+            "elapsed_seconds": elapsed, "reference_sample": len(sample)}
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--events", type=int, default=1000)
+    args = parser.parse_args()
+    print(measure(args.events))
