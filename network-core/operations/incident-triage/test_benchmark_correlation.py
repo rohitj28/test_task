@@ -32,6 +32,18 @@ class BenchmarkTests(unittest.TestCase):
         self.assertEqual(result["events"], 201)
         self.assertEqual(result["reference_sample"], 200)
 
+    def test_cross_sample_boundary(self):
+        events = [{"id": str(i), "node": "app",
+                   "time": "2026-01-01T00:00:00+00:00"} for i in range(200)]
+        events.append({"id": "200", "node": "wan",
+                       "time": "2026-01-01T00:00:00+00:00"})
+        with patch("benchmark_correlation.snapshot", return_value=events):
+            self.assertEqual(measure(201)["candidate_pairs"], 200)
+            broken = {e["id"]: [] for e in events}
+            with patch("benchmark_correlation.correlate", return_value=broken):
+                with self.assertRaisesRegex(RuntimeError, "reference mismatch"):
+                    measure(201)
+
     def test_mismatch_quarantines_results(self):
         with patch("benchmark_correlation.reference", return_value={}):
             with self.assertRaisesRegex(RuntimeError, "reference mismatch"):
