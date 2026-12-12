@@ -6,6 +6,10 @@ from alert_correlation import correlate
 
 
 def reference(events, dependencies, window):
+    return reference_sample(events, dependencies, window, events)
+
+
+def reference_sample(events, dependencies, window, targets):
     stamps = {e["id"]: datetime.fromisoformat(e["time"]) for e in events}
     return {
         e["id"]: sorted(
@@ -13,7 +17,7 @@ def reference(events, dependencies, window):
             if u["node"] != e["node"]
             and u["node"] in dependencies.get(e["node"], [])
             and 0 <= (stamps[e["id"]] - stamps[u["id"]]).total_seconds() <= window
-        ) for e in events
+        ) for e in targets
     }
 
 
