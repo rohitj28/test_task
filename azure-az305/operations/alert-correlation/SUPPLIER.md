@@ -1,8 +1,8 @@
 # Supplier update deadline assurance
 AI-assisted synthetic reference, Python 3.10+, standard library. Maturity: implemented, runtime validation pending.
 
-Run `python supplier_review.py supplier_review.json` and `python -m unittest -v test_supplier_review` in this directory. Expected: SYN-ER-01 escalates at its deadline; SYN-VPN-02 is tracked but needs an owner. No closure is authorized.
+Run `python supplier_review.py supplier_review.json` and `python -m unittest -v test_supplier_review` in this directory. Expected: SYN-ER-01 escalates at its deadline; SYN-VPN-02 escalates before its deadline because it lacks an owner. No closure is authorized.
 
-Architecture: reviewed incident ticket export → fixed UTC cutoff → chronology and duplicate validation → deadline and ownership flags → human incident commander. This complements alert handover; it does not calculate contractual SLA or infer fault. Include only open tickets in the export. Update deadlines must be reviewed against the actual supplier agreement. Missing owners require duty manager assignment even before a deadline. Invalid evidence must be corrected before use; empty results do not establish service health.
+Architecture: reviewed incident ticket export → fixed UTC cutoff → chronology and duplicate validation → deadline and ownership flags → human incident commander. This complements alert handover; it does not calculate contractual SLA or infer fault. Include only open tickets in the export. Update deadlines must be reviewed against the actual supplier agreement. Missing owners trigger escalation and require duty manager assignment even before a deadline. An escalation recommendation is not an automated notification. Invalid evidence must be corrected before use; empty results do not establish service health.
 
 For a synthetic ExpressRoute degradation, confirm impact and redundancy separately, retain carrier reference and timestamps, request next update, escalate missed deadlines, and verify restoration with independent probes before closure. Rollback: revert these reference commits; retain original evidence. No live changes.
