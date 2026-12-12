@@ -16,3 +16,21 @@ Confirm business impact with service owner; correlate carrier, BGP, firewall and
 `python -m unittest -v test_dependency_validation` exercises malformed dependency mappings, invalid windows and timestamp underflow. Run the full suite with `python -m unittest discover -v` before accepting changes. The correlation engine consumes a list of event dictionaries (id, node, timezone-aware ISO timestamp), a downstream-to-upstream dependency mapping and a nonnegative integer window in seconds. It returns sorted candidate alert IDs, not confirmed causes. Duplicate event IDs and malformed mappings fail closed with ValueError. A missing upstream alert is not evidence of upstream health.
 
 Synthetic exercise: a WAN alert at 10:00 UTC and application alert at 10:02 UTC with a 300-second window should correlate if the application depends on the WAN. An alert at 10:08 UTC should not correlate with the 10:00 alert. Confirm dependency inventory and clock synchronization before escalation. Record the candidate relationship in the incident timeline, ask the carrier owner for independent evidence, and keep the next stakeholder update time explicit. If validation fails, quarantine the snapshot and continue manual triage; do not suppress alerts. Roll back code changes by reverting the relevant commit, then rerun regression tests. Execution evidence must be recorded separately; this documentation does not certify passing tests.
+
+## Synthetic benchmark and acceptance gate
+Run from this directory with Python 3.10+:
+```sh
+python -m unittest -v test_benchmark_correlation test_correlation_differential
+python benchmark_correlation.py --events 0
+python benchmark_correlation.py --events 1000
+python benchmark_correlation.py --events 10000
+```
+The benchmark generates seeded UTC events, checks the first 200 against a quadratic reference, then times indexed correlation. Output includes events, candidate_pairs, elapsed_seconds and reference_sample. Zero events must yield zero pairs; elapsed time is machine-specific. The 10,000-event ceiling is a lab guardrail, not a production SLA. Dense alert storms can still produce quadratic output; this sparse synthetic workload does not establish worst-case capacity.
+
+| Failure | Operator response |
+| --- | --- |
+| Reference mismatch | Quarantine output; retain raw evidence and continue manual triage |
+| Invalid count or timestamp | Reject input; correct the synthetic fixture |
+| Slow execution or memory pressure | Stop the offline benchmark; reduce workload; do not suppress operational alerts |
+
+Record Python version, host resources, command, exit status and measured output before comparing runs. Do not report a performance improvement without equivalent workloads and repeated measurements. The incident commander retains responsibility for escalation and restoration decisions. Revert the benchmark or test commit if regression is confirmed; no device rollback is required. Runtime validation remains pending until actual execution evidence is available.
