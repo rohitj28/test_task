@@ -4,6 +4,8 @@ import sys
 from datetime import datetime
 
 def utc(value):
+    if not isinstance(value, str):
+        raise ValueError("timestamp must be a string")
     t = datetime.fromisoformat(value.replace("Z", "+00:00"))
     if t.utcoffset() is None:
         raise ValueError("timezone required")
