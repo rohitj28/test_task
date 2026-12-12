@@ -45,3 +45,5 @@ The landing-zone assurance suite recorded 67 passing tests in each of Python 3.1
 - [Restoration evidence assurance](operations/sla-assurance/RESTORATION.md): per-path post-mitigation probes, evidence input validation and manual incident closure review; runtime validation pending.
 
 - [Alert ownership and operational handover](operations/alert-correlation/HANDOVER.md): ownership validation, escalation recommendations and manual closure safeguards; runtime validation pending.
+
+- [Supplier update deadline assurance](operations/alert-correlation/SUPPLIER.md): synthetic carrier ticket deadlines, ownership flags and escalation regressions; runtime validation pending.
