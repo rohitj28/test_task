@@ -49,3 +49,17 @@ class SupplierTests(unittest.TestCase):
     def test_deadline_before_open(self):
         self.data["tickets"][0]["next_update_due"] = "2026-01-01T10:59:00Z"
         with self.assertRaises(ValueError): review(self.data)
+
+    def test_normalized_duplicate(self):
+        self.data["tickets"].append(dict(self.data["tickets"][0], id=" S1 "))
+        with self.assertRaises(ValueError): review(self.data)
+
+    def test_normalized_id(self):
+        self.data["tickets"][0]["id"] = " S1 "
+        self.assertEqual(review(self.data)[0]["id"], "S1")
+
+    def test_invalid_export_shape(self):
+        for value in ({}, "", None, [None]):
+            with self.subTest(value=value):
+                self.data["tickets"] = value
+                with self.assertRaises(ValueError): review(self.data)
