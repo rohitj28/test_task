@@ -63,3 +63,16 @@ class SupplierTests(unittest.TestCase):
             with self.subTest(value=value):
                 self.data["tickets"] = value
                 with self.assertRaises(ValueError): review(self.data)
+
+    def test_missing_export_fields(self):
+        for value in (None, [], {}, {"as_of": self.data["as_of"]}):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError): review(value)
+
+    def test_missing_ticket_fields(self):
+        for field in ("id", "opened_at", "next_update_due"):
+            with self.subTest(field=field):
+                ticket = dict(self.data["tickets"][0])
+                del ticket[field]
+                with self.assertRaises(ValueError):
+                    review(dict(self.data, tickets=[ticket]))
