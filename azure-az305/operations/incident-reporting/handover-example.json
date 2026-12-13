@@ -1,0 +1,40 @@
+{
+  "as_of": "2026-01-01T12:30:00Z",
+  "opened": "2026-01-01T12:00:00Z",
+  "next_update": "2026-01-01T12:35:00Z",
+  "priority": "P1",
+  "service": "Synthetic private API",
+  "impact": "Recovery under review",
+  "owner": "Synthetic commander",
+  "next_action": "Validate DNS and HTTPS",
+  "verification": {
+    "telemetry": true,
+    "service_probe": true,
+    "owner_approval": true
+  },
+  "supplier": {
+    "reference": "SYN-42",
+    "owner": "Synthetic carrier",
+    "response_due": "2026-01-01T12:20:00Z",
+    "acknowledged": true
+  },
+  "evidence_records": {
+    "telemetry": {
+      "reference": "synthetic-telemetry",
+      "observed_at": "2026-01-01T12:29:00Z"
+    },
+    "service_probe": {
+      "reference": "synthetic-service_probe",
+      "observed_at": "2026-01-01T12:29:00Z"
+    },
+    "owner_approval": {
+      "reference": "synthetic-owner_approval",
+      "observed_at": "2026-01-01T12:29:00Z"
+    },
+    "supplier": {
+      "reference": "synthetic-supplier",
+      "observed_at": "2026-01-01T12:29:00Z",
+      "restored": true
+    }
+  }
+}
