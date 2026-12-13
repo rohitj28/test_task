@@ -34,3 +34,18 @@ def assured_brief(data, max_age_minutes=30):
         result["decisions_required"] = [d for d in result["decisions_required"] if d != "Seek incident commander closure decision"]
         result["decisions_required"].append("Refresh or resolve restoration evidence")
     return result
+
+if __name__ == "__main__":
+    import argparse
+    import json
+    import sys
+    parser = argparse.ArgumentParser(description="Offline restoration evidence gate")
+    parser.add_argument("snapshot")
+    parser.add_argument("--max-age-minutes", type=int, default=30)
+    args = parser.parse_args()
+    try:
+        with open(args.snapshot, encoding="utf-8") as source:
+            print(json.dumps(assured_brief(json.load(source), args.max_age_minutes), indent=2))
+    except (ValueError, KeyError, TypeError, AttributeError, OSError) as exc:
+        print(str(exc), file=sys.stderr)
+        sys.exit(2)
