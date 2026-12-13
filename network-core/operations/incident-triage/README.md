@@ -25,7 +25,7 @@ python benchmark_correlation.py --events 0
 python benchmark_correlation.py --events 1000
 python benchmark_correlation.py --events 10000
 ```
-The benchmark generates seeded UTC events, checks the first 200 against a quadratic reference, then times indexed correlation. Output includes events, candidate_pairs, elapsed_seconds and reference_sample. Zero events must yield zero pairs; elapsed time is machine-specific. The 10,000-event ceiling is a lab guardrail, not a production SLA. Dense alert storms can still produce quadratic output; this sparse synthetic workload does not establish worst-case capacity.
+The benchmark generates seeded UTC events, times indexed correlation over all events, then checks the first 200 downstream targets against the entire upstream event population using an independent quadratic reference. This catches cross-sample-boundary candidates but does not validate every downstream target. Output includes events, candidate_pairs, elapsed_seconds and reference_sample. Zero events must yield zero pairs; elapsed time is machine-specific. The 10,000-event ceiling is a lab guardrail, not a production SLA. Dense alert storms can still produce quadratic output; this sparse synthetic workload does not establish worst-case capacity.
 
 | Failure | Operator response |
 | --- | --- |
