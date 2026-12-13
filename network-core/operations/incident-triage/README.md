@@ -25,7 +25,7 @@ python benchmark_correlation.py --events 0
 python benchmark_correlation.py --events 1000
 python benchmark_correlation.py --events 10000
 ```
-The benchmark generates seeded UTC events, times indexed correlation over all events, then checks the first 200 downstream targets against the entire upstream event population using an independent quadratic reference. This catches cross-sample-boundary candidates but does not validate every downstream target. Output includes events, candidate_pairs, elapsed_seconds and reference_sample. Zero events must yield zero pairs; elapsed time is machine-specific. The 10,000-event ceiling is a lab guardrail, not a production SLA. Dense alert storms can still produce quadratic output; this sparse synthetic workload does not establish worst-case capacity.
+The benchmark generates seeded UTC events, times indexed correlation over all events, then checks up to 200 evenly distributed event targets against the entire upstream event population using an independent quadratic reference. This catches cross-sample-boundary candidates but does not validate every downstream target. Output includes events, candidate_pairs, elapsed_seconds and reference_sample. Zero events must yield zero pairs; elapsed time is machine-specific. The 10,000-event ceiling is a lab guardrail, not a production SLA. Dense alert storms can still imply quadratic output; the engine rejects snapshots exceeding 100,000 candidate pairs by default. This sparse synthetic workload does not establish worst-case capacity.
 
 | Failure | Operator response |
 | --- | --- |
@@ -34,3 +34,6 @@ The benchmark generates seeded UTC events, times indexed correlation over all ev
 | Slow execution or memory pressure | Stop the offline benchmark; reduce workload; do not suppress operational alerts |
 
 Record Python version, host resources, command, exit status and measured output before comparing runs. Do not report a performance improvement without equivalent workloads and repeated measurements. The incident commander retains responsibility for escalation and restoration decisions. Revert the benchmark or test commit if regression is confirmed; no device rollback is required. Runtime validation remains pending until actual execution evidence is available.
+
+## Candidate budget acceptance
+Run `python -m unittest -v test_candidate_budget`. Exactly 100,000 pairs are permitted by default; larger results raise ValueError and return no partial result. A rejected snapshot is an evidence gap, not zero impact. Preserve raw alerts, assign manual triage owners by service, notify incident command and retain the next update deadline. Do not increase the limit without a measured offline capacity review. See [topology runbook](ALERT-TOPOLOGY.md).
