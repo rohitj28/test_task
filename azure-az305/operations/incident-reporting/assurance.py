@@ -26,6 +26,8 @@ def assured_brief(data, max_age_minutes=30):
             gaps[key] = "invalid chronology"
         elif (now-observed).total_seconds() > max_age_minutes * 60:
             gaps[key] = "stale"
+        elif key == "supplier" and record.get("restored") is not True:
+            gaps[key] = "supplier restoration unconfirmed"
         elif key != "supplier" and not data["verification"][key]:
             gaps[key] = "failed verification"
     result["evidence_gaps"] = gaps
