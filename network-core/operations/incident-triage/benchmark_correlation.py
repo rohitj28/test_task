@@ -3,7 +3,7 @@
 Run python benchmark_correlation.py --events 1000 from this directory.
 Measures local elapsed time, not production capacity. Candidate counts
 are checked against an independent reference for sampled downstream alerts
-against the full upstream population.
+against the full upstream population. Targets span the input order.
 """
 import argparse
 import random
@@ -29,7 +29,7 @@ def snapshot(count, seed=42):
 def measure(count):
     events = snapshot(count)
     deps = {"app": ["wan", "edge"], "dns": ["wan"]}
-    sample = events[:200]
+    sample = events if count <= 200 else [events[i * (count - 1) // 199] for i in range(200)]
     start = perf_counter()
     result = correlate(events, deps, 300)
     elapsed = perf_counter() - start
