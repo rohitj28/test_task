@@ -43,6 +43,8 @@ Public engineering references for infrastructure architects and network engineer
 
 - [Synthetic correlation benchmark](operations/incident-triage/benchmark_correlation.py): deterministic offline workloads, input-spanning sampled independent reference comparison and mismatch quarantine; [eight regression methods](operations/incident-triage/test_benchmark_correlation.py) supplied, runtime validation pending. The 10,000-event guardrail is not a production capacity rating.
 
+- [Candidate-pair resource protection](operations/incident-triage/ALERT-TOPOLOGY.md): configurable 100,000-pair default; oversized snapshots are rejected, not interpreted as healthy. [Six boundary regression cases](operations/incident-triage/test_candidate_budget.py) supplied; runtime validation pending. Manual incident triage remains mandatory on rejection.
+
 ## Engineering assurance
 AI-assisted reference implementations using synthetic topologies. Device validation and full-portfolio Python test execution pending; individual suite results are noted above or in their runbooks. Platform versions are design targets, not certified compatibility. Review prerequisites, security controls, change approval and rollback before any use. No production configurations, credentials or live device access. Live Meraki integration and additional automation are planned coverage.
 
