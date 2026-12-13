@@ -44,6 +44,18 @@ class BenchmarkTests(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, "reference mismatch"):
                     measure(201)
 
+    def test_tail_target_is_validated(self):
+        events = [{"id": str(i), "node": "wan",
+                   "time": "2026-01-01T00:00:00+00:00"} for i in range(200)]
+        events.append({"id": "200", "node": "app",
+                       "time": "2026-01-01T00:00:00+00:00"})
+        with patch("benchmark_correlation.snapshot", return_value=events):
+            self.assertEqual(measure(201)["candidate_pairs"], 200)
+            with patch("benchmark_correlation.correlate",
+                       return_value={e["id"]: [] for e in events}):
+                with self.assertRaisesRegex(RuntimeError, "reference mismatch"):
+                    measure(201)
+
     def test_mismatch_quarantines_results(self):
         with patch("benchmark_correlation.reference", return_value={}):
             with self.assertRaisesRegex(RuntimeError, "reference mismatch"):
