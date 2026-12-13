@@ -32,3 +32,26 @@ class AssuranceTests(unittest.TestCase):
     def test_invalid_limit(self):
         with self.assertRaises(ValueError):
             assured_brief(self.d, True)
+
+    def supplier_record(self, restored):
+        self.d["supplier"] = dict(reference="SYN-1", owner="Supplier", response_due=self.d["as_of"], acknowledged=True)
+        self.d["evidence_records"]["supplier"] = dict(reference="synthetic-supplier", observed_at=self.d["as_of"], restored=restored)
+
+    def test_acknowledgement_is_not_restoration(self):
+        self.supplier_record(False)
+        result = assured_brief(self.d)
+        self.assertEqual(result["evidence_gaps"]["supplier"], "supplier restoration unconfirmed")
+        self.assertEqual(result["status"], "investigating")
+
+    def test_explicit_restoration(self):
+        self.supplier_record(True)
+        self.assertEqual(assured_brief(self.d)["evidence_gaps"], {})
+
+    def test_combined_failures(self):
+        self.supplier_record(False)
+        self.d["verification"]["service_probe"] = False
+        self.d["evidence_records"]["service_probe"]["observed_at"] = self.d["as_of"]
+        self.d["evidence_records"]["owner_approval"]["observed_at"] = self.d["as_of"]
+        result = assured_brief(self.d, 15)
+        self.assertEqual(result["evidence_gaps"], {"telemetry": "stale", "service_probe": "failed verification", "supplier": "supplier restoration unconfirmed"})
+        self.assertFalse(result["closure_authorized"])
