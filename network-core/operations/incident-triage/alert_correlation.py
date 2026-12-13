@@ -3,8 +3,10 @@ from datetime import datetime, timedelta
 from bisect import bisect_left, bisect_right
 from collections import defaultdict
 
-def correlate(events, dependencies, window_seconds=300):
+def correlate(events, dependencies, window_seconds=300, *, max_candidate_pairs=100000):
     """Return candidate upstream alerts per downstream alert; never infer causality."""
+    if type(max_candidate_pairs) is not int or max_candidate_pairs < 0:
+        raise ValueError("invalid candidate pair budget")
     if type(window_seconds) is not int or window_seconds < 0:
         raise ValueError("invalid window")
     if not isinstance(dependencies, dict) or any(
@@ -40,6 +42,7 @@ def correlate(events, dependencies, window_seconds=300):
         entries.sort()
         indexes[node] = ([stamp for stamp, _ in entries], entries)
     result = {}
+    pairs = 0
     for key, (event, stamp) in parsed.items():
         upstream = set(dependencies.get(event["node"], [])) - {event["node"]}
         try:
@@ -53,6 +56,9 @@ def correlate(events, dependencies, window_seconds=300):
             times, entries = indexes[node]
             lo = 0 if lower is None else bisect_left(times, lower)
             hi = bisect_right(times, stamp)
-            matches.extend(other for _, other in entries[lo:hi])
+            pairs += hi - lo
+            if pairs > max_candidate_pairs:
+                raise ValueError("candidate pair budget exceeded; quarantine snapshot")
+            matches.extend(entries[i][1] for i in range(lo, hi))
         result[key] = sorted(matches)
     return result
