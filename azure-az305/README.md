@@ -49,3 +49,5 @@ The landing-zone assurance suite recorded 67 passing tests in each of Python 3.1
 - [Supplier update deadline assurance](operations/alert-correlation/SUPPLIER.md): synthetic carrier ticket deadlines, ownership flags and escalation regressions; runtime validation pending.
 
 - [Restoration and availability reconciliation](operations/sla-assurance/RESTORATION-SNAPSHOT.md): incident-bound evidence and provisional availability; regression execution pending.
+
+- [Azure change-window evidence gate](operations/change-assurance/README.md): independent review, freshness and rollback evidence; eight regression cases supplied, execution pending.
