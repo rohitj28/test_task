@@ -32,3 +32,7 @@ Synthetic exercise: at 12:30 UTC, telemetry observed at 12:00 is stale under a 1
 ## Shift handover
 
 See [handover runbook](HANDOVER.md), [synthetic fixture](handover-example.json) and [regression tests](test_handover.py). The handover CLI combines the timestamped executive brief with owned actions and never authorizes closure.
+
+## SLA clock
+
+See [SLA runbook](SLA.md), [clock implementation](sla_clock.py) and [regression tests](test_sla_clock.py). Run `python -m unittest -v test_sla_clock` from this directory. The clock accepts timezone-aware opening, observation and optional restoration timestamps plus a positive integer target in minutes. Exact deadline is not a breach. A supplied restoration timestamp stops the clock but is not independently authorized; keep the clock running until incident command validates restoration. Targets are synthetic, not contractual. No network calls or notifications occur.
