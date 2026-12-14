@@ -1,0 +1,27 @@
+{
+  "change_id": "SYN-001",
+  "owner": "engineer-a",
+  "approver": "reviewer-b",
+  "rollback": "Restore last reviewed baseline",
+  "approved": true,
+  "start": "2026-01-01T10:00:00+00:00",
+  "end": "2026-01-01T11:00:00+00:00",
+  "now": "2026-01-01T10:10:00+00:00",
+  "checks": [
+    {
+      "name": "primary",
+      "observed": "2026-01-01T10:09:00+00:00",
+      "passed": true
+    },
+    {
+      "name": "backup",
+      "observed": "2026-01-01T10:09:00+00:00",
+      "passed": true
+    },
+    {
+      "name": "application",
+      "observed": "2026-01-01T10:09:00+00:00",
+      "passed": true
+    }
+  ]
+}
