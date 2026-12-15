@@ -37,3 +37,7 @@ Record Python version, host resources, command, exit status and measured output 
 
 ## Candidate budget acceptance
 Run `python -m unittest -v test_candidate_budget`. Exactly 100,000 pairs are permitted by default; larger results raise ValueError and return no partial result. A rejected snapshot is an evidence gap, not zero impact. Preserve raw alerts, assign manual triage owners by service, notify incident command and retain the next update deadline. Do not increase the limit without a measured offline capacity review. See [topology runbook](ALERT-TOPOLOGY.md).
+
+## Supplier batch assessment CLI
+
+See [offline CLI runbook](supplier_ticket_batch_cli.md), [implementation](supplier_ticket_batch_cli.py) and [tests](test_supplier_ticket_batch_cli.py). Experimental; execution not yet verified.
