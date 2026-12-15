@@ -36,3 +36,7 @@ See [handover runbook](HANDOVER.md), [synthetic fixture](handover-example.json) 
 ## SLA clock
 
 See [SLA runbook](SLA.md), [clock implementation](sla_clock.py) and [regression tests](test_sla_clock.py). Run `python -m unittest -v test_sla_clock` from this directory. The clock accepts timezone-aware opening, observation and optional restoration timestamps plus a positive integer target in minutes. Exact deadline is not a breach. A supplied restoration timestamp stops the clock but is not independently authorized; keep the clock running until incident command validates restoration. Targets are synthetic, not contractual. No network calls or notifications occur.
+
+## Handover acceptance CLI
+
+See [offline CLI runbook](handover_acceptance_cli.md), [implementation](handover_acceptance_cli.py) and [tests](test_handover_acceptance_cli.py). Experimental; execution not yet verified.
