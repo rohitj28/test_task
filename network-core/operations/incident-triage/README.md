@@ -41,3 +41,7 @@ Run `python -m unittest -v test_candidate_budget`. Exactly 100,000 pairs are per
 ## Supplier batch assessment CLI
 
 See [offline CLI runbook](supplier_ticket_batch_cli.md), [implementation](supplier_ticket_batch_cli.py) and [tests](test_supplier_ticket_batch_cli.py). Experimental; execution not yet verified.
+
+## Offline regression acceptance
+
+See [verification runbook](VERIFICATION.md) and [runner](verify_regressions.py). Experimental; runtime evidence must be recorded separately.
