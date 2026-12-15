@@ -40,3 +40,7 @@ See [SLA runbook](SLA.md), [clock implementation](sla_clock.py) and [regression 
 ## Handover acceptance CLI
 
 See [offline CLI runbook](handover_acceptance_cli.md), [implementation](handover_acceptance_cli.py) and [tests](test_handover_acceptance_cli.py). Experimental; execution not yet verified.
+
+## Offline regression acceptance
+
+See [verification runbook](VERIFICATION.md) and [runner](verify_regressions.py). Experimental; runtime evidence must be recorded separately.
