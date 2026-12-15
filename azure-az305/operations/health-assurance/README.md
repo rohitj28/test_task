@@ -12,3 +12,6 @@ Limitations: no live Azure validation, no alert correlation, no inventory reconc
 
 ## Inventory-aware extension
 Use `python inventory.py example.json inventory-example.json` to reconcile an independently maintained expected inventory. Missing and unexpected IDs block recovery. Exit 2 indicates blocked recovery; invalid input raises an error. See [synthetic case study](CASE-STUDY.md) and [KQL fixture](monitor-freshness.kql). Six additional regression tests supplied; execution pending. The original health.py alone still does not reconcile inventory.
+
+## Supplemental restoration evidence
+See [evidence gate](RESTORATION-EVIDENCE.md) for an offline two-source evidence count; experimental, not closure approval.
