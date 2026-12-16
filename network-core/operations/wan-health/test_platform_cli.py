@@ -51,6 +51,20 @@ class GateCLI(unittest.TestCase):
         self.data["samples"][0]["source"] = "other"
         self.data["samples"][0]["timestamp"] = "2026-01-01T12:01:00+00:00"
         self.run_gate(3)
+    def test_quorum_missing(self):
+        self.data["min_sources"] = 2
+        self.run_gate(2)
+    def test_quorum_success(self):
+        self.data["min_sources"] = 2
+        for n in REQUIRED:
+            self.data["approved"][n].append("second")
+        self.data["samples"] += [{**r, "source": "second"} for r in self.data["samples"]]
+        self.run_gate(0)
+    def test_quorum_duplicate_name(self):
+        self.data["min_sources"] = 2
+        for n in REQUIRED:
+            self.data["approved"][n].append("synthetic")
+        self.run_gate(2)
     def test_invalid_config(self):
         self.data["minutes"] = True
         self.run_gate(3)
