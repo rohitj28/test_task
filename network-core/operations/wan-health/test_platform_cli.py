@@ -41,6 +41,16 @@ class GateCLI(unittest.TestCase):
     def test_future_timestamp(self):
         self.data["samples"][0]["timestamp"] = "2026-01-01T12:01:00+00:00"
         self.run_gate(3)
+    def test_unknown_check(self):
+        self.data["samples"][0]["check"] = "unknown"
+        self.run_gate(3)
+    def test_non_boolean_probe(self):
+        self.data["samples"][0]["ok"] = 1
+        self.run_gate(3)
+    def test_unapproved_future_sample(self):
+        self.data["samples"][0]["source"] = "other"
+        self.data["samples"][0]["timestamp"] = "2026-01-01T12:01:00+00:00"
+        self.run_gate(3)
     def test_invalid_config(self):
         self.data["minutes"] = True
         self.run_gate(3)
