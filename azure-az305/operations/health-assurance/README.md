@@ -15,3 +15,10 @@ Use `python inventory.py example.json inventory-example.json` to reconcile an in
 
 ## Supplemental restoration evidence
 See [evidence gate](RESTORATION-EVIDENCE.md) for an offline two-source evidence count; experimental, not closure approval.
+
+## Platform stability runbook
+AI-assisted synthetic reference; experimental, Python 3.11+. [Evaluator](platform_gate.py) and [CLI regression suite](test_platform_cli.py).
+
+Run `python -m unittest -v test_platform_cli.py` before using the offline example. Prepare a JSON file with timezone-aware `now`, `approved` mapping each required check to a list of approved source names, and `samples` containing check, source, timestamp and Boolean ok. Required checks: private_dns, private_endpoint, dependency. Use synthetic observations at 11:50, 11:55 and 12:00 UTC for each check with now at 12:00 UTC on the same date. Run `python platform_gate.py evidence.json`. Exit 0 is a restoration candidate, 2 is blocked, 3 is invalid input. Default window 10 minutes, maximum gap 5 minutes; these are demonstration thresholds, not SLA commitments.
+
+Incident command: on blocked evidence retain incident ownership, record missing or failed checks, assign a technical owner, request fresh independent service probes and set the next stakeholder update. On invalid input investigate collector schema and clock alignment. On candidate, verify business service recovery independently and obtain service-owner approval before closure. Record evidence timestamps, supplier reference, outstanding risks and handover owner. Rollback: revert the reference commit; no live changes. Sampling cannot prove continuous availability; approved source names are not authenticated by this tool.
