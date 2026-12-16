@@ -80,6 +80,16 @@ def main(argv):
         for key in ("minutes", "max_gap"):
             if key in data and (type(data[key]) is not int or data[key] <= 0):
                 raise ValueError("invalid window configuration")
+        if set(data["approved"]) - set(REQUIRED):
+            raise ValueError("unknown approved check")
+        for row in data["samples"]:
+            if (not isinstance(row, dict) or row.get("check") not in REQUIRED
+                    or not isinstance(row.get("source"), str) or not row["source"]
+                    or type(row.get("ok")) is not bool):
+                raise ValueError("invalid sample schema")
+            stamp = datetime.fromisoformat(row["timestamp"])
+            if stamp.utcoffset() is None or stamp > datetime.fromisoformat(data["now"]):
+                raise ValueError("invalid evidence timestamp")
         result = assess_window(data["samples"], data["approved"],
                                datetime.fromisoformat(data["now"]),
                                data.get("minutes", 10), data.get("max_gap", 5))
