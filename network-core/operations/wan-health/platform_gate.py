@@ -1,6 +1,7 @@
 """AI-assisted synthetic reference; experimental; Python 3.11+, offline only.
 Run python platform_gate.py for synthetic regression checks.
-Input: mapping of required check names to Boolean results.
+Input: JSON with samples, approved, now, optional minutes and max_gap.
+Legacy Boolean evaluator is for beginner examples only; CLI requires evidence.
 Output: candidate and blocked checks. Never authorizes incident closure.
 Rollback: revert this file's commit; no infrastructure changes.
 """
@@ -61,11 +62,33 @@ def self_test():
     assert not assess_window([{**rows[0], "ok": False}]+rows[1:], approved, now)["candidate"]
     print("15 synthetic checks passed")
 
-if __name__ == "__main__":
-    if len(sys.argv) == 1:
+def main(argv):
+    """Exit 0 candidate, 2 blocked, 3 invalid input; no closure authorization."""
+    if not argv:
         self_test()
-    else:
-        with open(sys.argv[1], encoding="utf-8") as stream:
-            result = evaluate(json.load(stream))
-        print(json.dumps(result))
-        sys.exit(0 if result["candidate"] else 2)
+        return 0
+    try:
+        if len(argv) != 1:
+            raise ValueError("expected one JSON file")
+        with open(argv[0], encoding="utf-8") as stream:
+            data = json.load(stream)
+        if not isinstance(data["approved"], dict) or not isinstance(data["samples"], list):
+            raise ValueError("invalid evidence schema")
+        for sources in data["approved"].values():
+            if not isinstance(sources, list) or not all(isinstance(s, str) and s for s in sources):
+                raise ValueError("approved sources must be lists of names")
+        for key in ("minutes", "max_gap"):
+            if key in data and (type(data[key]) is not int or data[key] <= 0):
+                raise ValueError("invalid window configuration")
+        result = assess_window(data["samples"], data["approved"],
+                               datetime.fromisoformat(data["now"]),
+                               data.get("minutes", 10), data.get("max_gap", 5))
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, OverflowError):
+        print(json.dumps({"candidate": False, "error": "invalid evidence input"}))
+        return 3
+    print(json.dumps(result))
+    return 0 if result["candidate"] else 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
