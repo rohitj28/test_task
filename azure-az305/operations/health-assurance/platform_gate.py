@@ -15,12 +15,26 @@ def evaluate(checks):
     blocked = [name for name in REQUIRED if checks.get(name) is not True]
     return {"candidate": not blocked, "blocked": blocked}
 
-def assess_window(samples, approved, now, minutes=10, max_gap=5):
+def assess_window(samples, approved, now, minutes=10, max_gap=5, min_sources=1):
     """Require each check to have continuous sampled success from approved sources.
     Synthetic timestamps must be timezone-aware; no live monitoring is performed.
     """
     if now.utcoffset() is None or minutes <= 0 or max_gap <= 0:
         raise ValueError("invalid assessment configuration")
+    if type(min_sources) is not int or min_sources < 1:
+        raise ValueError("invalid source quorum")
+    if min_sources > 1:
+        blocked = []
+        for name in REQUIRED:
+            sources = set(approved.get(name, ()))
+            passing = 0
+            for source in sources:
+                result = assess_window(samples, {name: [source]}, now, minutes, max_gap)
+                passing += name not in result["blocked"]
+            combined = assess_window(samples, approved, now, minutes, max_gap)
+            if passing < min_sources or name in combined["blocked"]:
+                blocked.append(name)
+        return {"candidate": not blocked, "blocked": blocked}
     blocked = []
     for name in REQUIRED:
         rows = []
@@ -77,7 +91,7 @@ def main(argv):
         for sources in data["approved"].values():
             if not isinstance(sources, list) or not all(isinstance(s, str) and s for s in sources):
                 raise ValueError("approved sources must be lists of names")
-        for key in ("minutes", "max_gap"):
+        for key in ("minutes", "max_gap", "min_sources"):
             if key in data and (type(data[key]) is not int or data[key] <= 0):
                 raise ValueError("invalid window configuration")
         if set(data["approved"]) - set(REQUIRED):
@@ -92,7 +106,8 @@ def main(argv):
                 raise ValueError("invalid evidence timestamp")
         result = assess_window(data["samples"], data["approved"],
                                datetime.fromisoformat(data["now"]),
-                               data.get("minutes", 10), data.get("max_gap", 5))
+                               data.get("minutes", 10), data.get("max_gap", 5),
+                               data.get("min_sources", 1))
     except (OSError, ValueError, TypeError, KeyError, AttributeError, OverflowError):
         print(json.dumps({"candidate": False, "error": "invalid evidence input"}))
         return 3
