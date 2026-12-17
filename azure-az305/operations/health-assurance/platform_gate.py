@@ -38,7 +38,7 @@ def assess_window(samples, approved, now, minutes=10, max_gap=5, min_sources=1):
     def stable(rows):
         rows = sorted(rows)
         prior = [r for r in rows if r[0] <= start]
-        if not prior:
+        if not prior or start - prior[-1][0] > gap:
             return False
         window = [prior[-1]] + [r for r in rows if r[0] > start]
         times = [r[0] for r in window] + [now]
@@ -88,7 +88,10 @@ def self_test():
     older = {**rows[0], "timestamp": (now-timedelta(minutes=11)).isoformat()}
     assert not assess_window(rows + [older, boundary_failure], dual, now)["candidate"]
     assert assess_window(rows + [{**older, "ok": False}], dual, now)["candidate"]
-    print("23 synthetic checks passed")
+    # A stale pre-window sample cannot establish the opening boundary.
+    stale = [{**row, "timestamp": (now-timedelta(minutes=16)).isoformat()} if row["timestamp"] == (now-timedelta(minutes=10)).isoformat() else row for row in rows]
+    assert not assess_window(stale, approved, now)["candidate"]
+    print("24 synthetic checks passed")
 
 def main(argv):
     """Exit 0 candidate, 2 blocked, 3 invalid input; no closure authorization."""
