@@ -48,13 +48,22 @@ def assess_window(samples, approved, now, minutes=10, max_gap=5, min_sources=1):
                 and all(ok for t,ok in rows if t == window[0][0]))
 
     blocked = []
+    diagnostics = {}
     for name, sources in grouped.items():
         combined = [row for rows in sources.values() for row in rows]
-        if (any(not ok for stamp, ok in combined if stamp >= start)
-                or not stable(combined)
-                or sum(stable(rows) for rows in sources.values()) < min_sources):
+        reasons = []
+        if any(not ok for stamp, ok in combined if stamp >= start):
+            reasons.append("failed_probe_in_window")
+        if not stable(combined):
+            reasons.append("combined_stability_not_met")
+        stable_count = sum(stable(rows) for rows in sources.values())
+        if stable_count < min_sources:
+            reasons.append("independent_quorum_not_met")
+        if reasons:
             blocked.append(name)
-    return {"candidate": not blocked, "blocked": blocked}
+        diagnostics[name] = {"reasons": reasons, "stable_sources": stable_count,
+                             "observed_sources": len(sources)}
+    return {"candidate": not blocked, "blocked": blocked, "diagnostics": diagnostics}
 
 
 def self_test():
@@ -109,6 +118,10 @@ def self_test():
                 pass
             else:
                 raise AssertionError(f"invalid {key} accepted: {invalid}")
+    diagnostic = assess_window(rows, dual, now, min_sources=2)["diagnostics"]
+    assert all(v["reasons"] == ["independent_quorum_not_met"] for v in diagnostic.values())
+    failed = assess_window(rows + [{**rows[0], "ok": False}], approved, now)
+    assert "failed_probe_in_window" in failed["diagnostics"][REQUIRED[0]]["reasons"]
     print("Synthetic self-test completed")
 
 def main(argv):
