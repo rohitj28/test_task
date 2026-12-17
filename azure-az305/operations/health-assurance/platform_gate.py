@@ -91,7 +91,16 @@ def self_test():
     # A stale pre-window sample cannot establish the opening boundary.
     stale = [{**row, "timestamp": (now-timedelta(minutes=16)).isoformat()} if row["timestamp"] == (now-timedelta(minutes=10)).isoformat() else row for row in rows]
     assert not assess_window(stale, approved, now)["candidate"]
-    print("24 synthetic checks passed")
+    # Reject future evidence and accept equivalent timezone offsets.
+    shifted = [{**row, "timestamp": datetime.fromisoformat(row["timestamp"]).astimezone(timezone(timedelta(hours=2))).isoformat()} for row in rows]
+    assert assess_window(shifted, approved, now)["candidate"]
+    try:
+        assess_window(rows + [{**rows[0], "timestamp": (now+timedelta(seconds=1)).isoformat()}], approved, now)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("future evidence accepted")
+    print("26 synthetic checks passed")
 
 def main(argv):
     """Exit 0 candidate, 2 blocked, 3 invalid input; no closure authorization."""
