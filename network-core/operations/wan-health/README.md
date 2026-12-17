@@ -21,3 +21,7 @@ Incident command: on blocked evidence retain incident ownership, record missing 
 ### Optional source quorum (experimental)
 
 Set `min_sources: 2` in the JSON evidence input to require two distinct approved source names per check, each independently covering the full stability window. Duplicate names do not count twice. A failed probe in the combined approved evidence still blocks restoration. Default is 1 for compatibility. Names alone do not prove independent collection infrastructure; incident command must verify provenance and obtain service-owner approval. Run `python -m unittest -v test_platform_cli.py` offline. If quorum fails, request fresh evidence and retain incident ownership; do not lower the threshold merely to close an incident. Roll back by reverting the related commits, not by changing live monitoring.
+
+### Boundary evidence and incident handover
+
+A failed approved probe at the opening boundary blocks recovery even when another source reports success. A failure before the window may be superseded by a later healthy sample. Record the UTC window, approved source names, failed checks, circuit supplier reference, incident owner and next update in the handover. Confirm independent application reachability before requesting closure. Synthetic example: a BGP probe fails at 11:50 UTC while circuit probes succeed; retain incident ownership at 12:00 UTC and collect a fresh stability window. No live changes are required. Runtime verification remains pending.
