@@ -19,7 +19,7 @@ def assess_window(samples, approved, now, minutes=10, max_gap=5, min_sources=1):
     """Require each check to have continuous sampled success from approved sources.
     Synthetic timestamps must be timezone-aware; no live monitoring is performed.
     """
-    if (now.utcoffset() is None or type(minutes) is not int
+    if (not isinstance(now, datetime) or now.utcoffset() is None or type(minutes) is not int
             or type(max_gap) is not int or minutes <= 0 or max_gap <= 0):
         raise ValueError("invalid assessment configuration")
     if type(min_sources) is not int or min_sources < 1:
@@ -34,7 +34,8 @@ def assess_window(samples, approved, now, minutes=10, max_gap=5, min_sources=1):
     for row in samples:
         if (not isinstance(row, dict) or row.get("check") not in REQUIRED
                 or not isinstance(row.get("source"), str) or not row["source"]
-                or type(row.get("ok")) is not bool):
+                or type(row.get("ok")) is not bool
+                or not isinstance(row.get("timestamp"), str)):
             raise ValueError("invalid sample schema")
         stamp = datetime.fromisoformat(row["timestamp"])
         if stamp.utcoffset() is None or stamp > now:
@@ -146,6 +147,20 @@ def self_test():
             pass
         else:
             raise AssertionError("invalid direct-call evidence accepted")
+    for bad_now in (None, "2026-01-01", 1):
+        try:
+            assess_window(rows, approved, bad_now)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("invalid evaluation time accepted")
+    for bad_stamp in (None, 123, []):
+        try:
+            assess_window([{**rows[0], "timestamp": bad_stamp}], approved, now)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("invalid timestamp accepted")
     print("Synthetic self-test completed")
 
 def main(argv):
