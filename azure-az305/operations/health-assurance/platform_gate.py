@@ -49,7 +49,9 @@ def assess_window(samples, approved, now, minutes=10, max_gap=5, min_sources=1):
     blocked = []
     for name, sources in grouped.items():
         combined = [row for rows in sources.values() for row in rows]
-        if not stable(combined) or (sum(stable(rows) for rows in sources.values()) < min_sources):
+        if (any(not ok for stamp, ok in combined if stamp >= start)
+                or not stable(combined)
+                or sum(stable(rows) for rows in sources.values()) < min_sources):
             blocked.append(name)
     return {"candidate": not blocked, "blocked": blocked}
 
@@ -81,7 +83,12 @@ def self_test():
     assert not assess_window(split, dual, now)["candidate"]
     assert assess_window(rows + second, dual, now)["candidate"]
     assert not assess_window(rows + second + [{**second[-1], "ok": False}], dual, now)["candidate"]
-    print("21 synthetic checks passed")
+    # A failure exactly at the window boundary must not be hidden by another source.
+    boundary_failure = {**second[0], "ok": False}
+    older = {**rows[0], "timestamp": (now-timedelta(minutes=11)).isoformat()}
+    assert not assess_window(rows + [older, boundary_failure], dual, now)["candidate"]
+    assert assess_window(rows + [{**older, "ok": False}], dual, now)["candidate"]
+    print("23 synthetic checks passed")
 
 def main(argv):
     """Exit 0 candidate, 2 blocked, 3 invalid input; no closure authorization."""
