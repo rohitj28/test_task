@@ -19,7 +19,8 @@ def assess_window(samples, approved, now, minutes=10, max_gap=5, min_sources=1):
     """Require each check to have continuous sampled success from approved sources.
     Synthetic timestamps must be timezone-aware; no live monitoring is performed.
     """
-    if now.utcoffset() is None or minutes <= 0 or max_gap <= 0:
+    if (now.utcoffset() is None or type(minutes) is not int
+            or type(max_gap) is not int or minutes <= 0 or max_gap <= 0):
         raise ValueError("invalid assessment configuration")
     if type(min_sources) is not int or min_sources < 1:
         raise ValueError("invalid source quorum")
@@ -97,7 +98,15 @@ def self_test():
         pass
     else:
         raise AssertionError("future evidence accepted")
-    print("25 synthetic checks passed")
+    for invalid in (True, 1.5, 0, -1):
+        for key in ("minutes", "max_gap"):
+            try:
+                assess_window(rows, approved, now, **{key: invalid})
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"invalid {key} accepted: {invalid}")
+    print("Synthetic self-test completed")
 
 def main(argv):
     """Exit 0 candidate, 2 blocked, 3 invalid input; no closure authorization."""
