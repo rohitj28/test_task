@@ -26,7 +26,9 @@ class GateCLI(unittest.TestCase):
             result = subprocess.run([sys.executable,str(SCRIPT),str(path)],
                                     capture_output=True,text=True,timeout=10)
         self.assertEqual(result.returncode,expected,result.stderr)
-        self.assertIs(json.loads(result.stdout)["candidate"],expected == 0)
+        output = json.loads(result.stdout)
+        self.assertIs(output["candidate"], expected == 0)
+        return output
     def test_candidate(self):
         self.run_gate(0)
     def test_missing_check(self):
@@ -84,6 +86,27 @@ class GateCLI(unittest.TestCase):
     def test_invalid_gap(self):
         self.data["max_gap"] = 1.5
         self.run_gate(3)
+
+    def test_diagnostic_quorum(self):
+        self.data["min_sources"] = 2
+        output = self.run_gate(2)
+        for name in REQUIRED:
+            self.assertEqual(output["diagnostics"][name], {
+                "reasons": ["independent_quorum_not_met"],
+                "stable_sources": 1, "observed_sources": 1})
+
+    def test_diagnostic_failed_probe(self):
+        self.data["samples"][1]["ok"] = False
+        output = self.run_gate(2)
+        self.assertIn("failed_probe_in_window",
+                      output["diagnostics"][REQUIRED[0]]["reasons"])
+        self.assertEqual(output["diagnostics"][REQUIRED[1]]["reasons"], [])
+
+    def test_diagnostic_candidate(self):
+        output = self.run_gate(0)
+        for name in REQUIRED:
+            self.assertEqual(output["diagnostics"][name], {
+                "reasons": [], "stable_sources": 1, "observed_sources": 1})
 
 if __name__ == "__main__":
     unittest.main()
