@@ -49,8 +49,7 @@ def assess_window(samples, approved, now, minutes=10, max_gap=5, min_sources=1):
     blocked = []
     for name, sources in grouped.items():
         combined = [row for rows in sources.values() for row in rows]
-        if not stable(combined) or (min_sources > 1 and
-                sum(stable(rows) for rows in sources.values()) < min_sources):
+        if not stable(combined) or (sum(stable(rows) for rows in sources.values()) < min_sources):
             blocked.append(name)
     return {"candidate": not blocked, "blocked": blocked}
 
@@ -77,7 +76,12 @@ def self_test():
     assert assess_window(rows + second, dual, now, min_sources=2)["candidate"]
     assert not assess_window(rows, dual, now, min_sources=2)["candidate"]
     assert not assess_window(rows + second + [{**second[0], "ok": False}], dual, now, min_sources=2)["candidate"]
-    print("18 synthetic checks passed")
+    # Interleaved sources cannot impersonate a continuous independent source.
+    split = [dict(row, source="second-monitor" if row["timestamp"] == (now-timedelta(minutes=5)).isoformat() else "synthetic-monitor") for row in rows]
+    assert not assess_window(split, dual, now)["candidate"]
+    assert assess_window(rows + second, dual, now)["candidate"]
+    assert not assess_window(rows + second + [{**second[-1], "ok": False}], dual, now)["candidate"]
+    print("21 synthetic checks passed")
 
 def main(argv):
     """Exit 0 candidate, 2 blocked, 3 invalid input; no closure authorization."""
