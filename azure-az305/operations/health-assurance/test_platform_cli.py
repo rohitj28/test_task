@@ -108,5 +108,24 @@ class GateCLI(unittest.TestCase):
             self.assertEqual(output["diagnostics"][name], {
                 "reasons": [], "stable_sources": 1, "observed_sources": 1})
 
+    def test_equivalent_timezone(self):
+        self.data["samples"][0]["timestamp"] = "2026-01-01T13:50:00+02:00"
+        self.run_gate(0)
+
+    def test_unapproved_malformed_source(self):
+        self.data["samples"].append({**self.data["samples"][0],
+                                     "source": "other", "ok": "true"})
+        self.run_gate(3)
+
+    def test_invalid_approved_mapping(self):
+        self.data["approved"][REQUIRED[0]] = "synthetic"
+        self.run_gate(3)
+
+    def test_failure_at_closing_boundary(self):
+        self.data["samples"].append({**self.data["samples"][2], "ok": False})
+        output = self.run_gate(2)
+        self.assertIn("failed_probe_in_window",
+                      output["diagnostics"][REQUIRED[0]]["reasons"])
+
 if __name__ == "__main__":
     unittest.main()
