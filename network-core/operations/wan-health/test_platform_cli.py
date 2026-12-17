@@ -69,5 +69,21 @@ class GateCLI(unittest.TestCase):
         self.data["minutes"] = True
         self.run_gate(3)
 
+    def test_boundary_conflict(self):
+        self.data["samples"].append({**self.data["samples"][0], "ok": False})
+        self.run_gate(2)
+    def test_stale_opening(self):
+        self.data["samples"][0]["timestamp"] = "2026-01-01T11:44:00+00:00"
+        self.run_gate(2)
+    def test_naive_clock(self):
+        self.data["now"] = "2026-01-01T12:00:00"
+        self.run_gate(3)
+    def test_empty_evidence(self):
+        self.data["samples"] = []
+        self.run_gate(2)
+    def test_invalid_gap(self):
+        self.data["max_gap"] = 1.5
+        self.run_gate(3)
+
 if __name__ == "__main__":
     unittest.main()
