@@ -24,6 +24,21 @@ def assess_window(samples, approved, now, minutes=10, max_gap=5, min_sources=1):
         raise ValueError("invalid assessment configuration")
     if type(min_sources) is not int or min_sources < 1:
         raise ValueError("invalid source quorum")
+    if not isinstance(approved, dict) or set(approved) - set(REQUIRED):
+        raise ValueError("invalid approved checks")
+    for sources in approved.values():
+        if not isinstance(sources, list) or not all(isinstance(s, str) and s for s in sources):
+            raise ValueError("invalid approved sources")
+    if not isinstance(samples, list):
+        raise ValueError("invalid samples")
+    for row in samples:
+        if (not isinstance(row, dict) or row.get("check") not in REQUIRED
+                or not isinstance(row.get("source"), str) or not row["source"]
+                or type(row.get("ok")) is not bool):
+            raise ValueError("invalid sample schema")
+        stamp = datetime.fromisoformat(row["timestamp"])
+        if stamp.utcoffset() is None or stamp > now:
+            raise ValueError("invalid evidence timestamp")
     start = now - timedelta(minutes=minutes)
     gap = timedelta(minutes=max_gap)
     grouped = {name: {} for name in REQUIRED}
@@ -122,6 +137,18 @@ def self_test():
     assert all(v["reasons"] == ["independent_quorum_not_met"] for v in diagnostic.values())
     failed = assess_window(rows + [{**rows[0], "ok": False}], approved, now)
     assert "failed_probe_in_window" in failed["diagnostics"][REQUIRED[0]]["reasons"]
+    for bad_rows, bad_approved in (
+        (rows, {REQUIRED[0]: "synthetic-monitor"}),
+        (rows + [{**rows[0], "source": "unapproved", "ok": 1}], approved),
+        (rows + [{**rows[0], "source": "unapproved", "timestamp": "2027-01-01T00:00:00+00:00"}], approved),
+        (rows + [{**rows[0], "check": "unknown"}], approved),
+    ):
+        try:
+            assess_window(bad_rows, bad_approved, now)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("invalid direct-call evidence accepted")
     print("Synthetic self-test completed")
 
 def main(argv):
