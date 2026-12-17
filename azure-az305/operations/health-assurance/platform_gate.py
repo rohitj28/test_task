@@ -23,36 +23,34 @@ def assess_window(samples, approved, now, minutes=10, max_gap=5, min_sources=1):
         raise ValueError("invalid assessment configuration")
     if type(min_sources) is not int or min_sources < 1:
         raise ValueError("invalid source quorum")
-    if min_sources > 1:
-        blocked = []
-        for name in REQUIRED:
-            sources = set(approved.get(name, ()))
-            passing = 0
-            for source in sources:
-                result = assess_window(samples, {name: [source]}, now, minutes, max_gap)
-                passing += name not in result["blocked"]
-            combined = assess_window(samples, approved, now, minutes, max_gap)
-            if passing < min_sources or name in combined["blocked"]:
-                blocked.append(name)
-        return {"candidate": not blocked, "blocked": blocked}
-    blocked = []
-    for name in REQUIRED:
-        rows = []
-        for sample in samples:
-            if sample["check"] != name or sample["source"] not in approved.get(name, ()):
-                continue
-            stamp = datetime.fromisoformat(sample["timestamp"])
-            if stamp.utcoffset() is None or stamp > now:
-                raise ValueError("invalid evidence timestamp")
-            rows.append((stamp, sample["ok"] is True))
-        rows.sort()
-        start = now - timedelta(minutes=minutes)
+    start = now - timedelta(minutes=minutes)
+    gap = timedelta(minutes=max_gap)
+    grouped = {name: {} for name in REQUIRED}
+    for sample in samples:
+        name, source = sample["check"], sample["source"]
+        if name not in grouped or source not in approved.get(name, ()):
+            continue
+        stamp = datetime.fromisoformat(sample["timestamp"])
+        if stamp.utcoffset() is None or stamp > now:
+            raise ValueError("invalid evidence timestamp")
+        grouped[name].setdefault(source, []).append((stamp, sample["ok"] is True))
+
+    def stable(rows):
+        rows = sorted(rows)
         prior = [r for r in rows if r[0] <= start]
-        window = ([prior[-1]] if prior else []) + [r for r in rows if r[0] > start]
+        if not prior:
+            return False
+        window = [prior[-1]] + [r for r in rows if r[0] > start]
         times = [r[0] for r in window] + [now]
-        if (not prior or not all(ok for _, ok in window)
-                or any(b-a > timedelta(minutes=max_gap) for a,b in zip(times,times[1:]))
-                or any(not ok for t,ok in rows if t == window[0][0])):
+        return (all(ok for _, ok in window)
+                and all(b-a <= gap for a,b in zip(times,times[1:]))
+                and all(ok for t,ok in rows if t == window[0][0]))
+
+    blocked = []
+    for name, sources in grouped.items():
+        combined = [row for rows in sources.values() for row in rows]
+        if not stable(combined) or (min_sources > 1 and
+                sum(stable(rows) for rows in sources.values()) < min_sources):
             blocked.append(name)
     return {"candidate": not blocked, "blocked": blocked}
 
@@ -74,7 +72,12 @@ def self_test():
     assert not assess_window(rows[1:], approved, now)["candidate"]
     assert not assess_window(rows[:1]+rows[2:], approved, now)["candidate"]
     assert not assess_window([{**rows[0], "ok": False}]+rows[1:], approved, now)["candidate"]
-    print("15 synthetic checks passed")
+    second = [{**row, "source": "second-monitor"} for row in rows]
+    dual = {name: ["synthetic-monitor", "second-monitor"] for name in REQUIRED}
+    assert assess_window(rows + second, dual, now, min_sources=2)["candidate"]
+    assert not assess_window(rows, dual, now, min_sources=2)["candidate"]
+    assert not assess_window(rows + second + [{**second[0], "ok": False}], dual, now, min_sources=2)["candidate"]
+    print("18 synthetic checks passed")
 
 def main(argv):
     """Exit 0 candidate, 2 blocked, 3 invalid input; no closure authorization."""
