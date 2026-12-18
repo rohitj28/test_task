@@ -141,5 +141,22 @@ class FailureModes(unittest.TestCase):
                         self.assertIs(output["review_ready"], expected == 0)
                         self.assertIs(output["automatic_authorization"], False)
 
+    def test_duplicate_check_rejected(self):
+        d=fixture()
+        d["checks"].append(dict(d["checks"][0]))
+        with self.assertRaisesRegex(ValueError, "unexpected or duplicate check"):
+            assess(d)
+
+    def test_independent_review_normalized(self):
+        d=fixture()
+        d["approver"]=" OPERATOR "
+        self.assertIn("independent_review_required", assess(d)["gaps"])
+
+    def test_invalid_window_rejected(self):
+        d=fixture()
+        d["end"]=d["start"]
+        with self.assertRaisesRegex(ValueError, "invalid window"):
+            assess(d)
+
 if __name__ == "__main__":
     unittest.main()
