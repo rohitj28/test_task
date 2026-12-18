@@ -18,6 +18,10 @@ def assess(data):
     if not all(isinstance(data[k], str) and data[k].strip()
                for k in ("change_id", "owner", "approver", "rollback")):
         raise ValueError("missing ownership or rollback")
+    if not isinstance(data["approved"], bool):
+        raise ValueError("approval must be boolean")
+    if not isinstance(data["checks"], list):
+        raise ValueError("checks must be a list")
     gaps = []
     if not start <= now < end:
         gaps.append("outside_window")
@@ -27,6 +31,8 @@ def assess(data):
         gaps.append("approval_missing")
     seen = set()
     for row in data["checks"]:
+        if not isinstance(row, dict) or not isinstance(row.get("passed"), bool):
+            raise ValueError("check must contain boolean passed")
         key = row["name"]
         if key not in REQUIRED or key in seen:
             raise ValueError("unexpected or duplicate check")
