@@ -92,5 +92,54 @@ class FailureModes(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     assess(value)
 
+
+    def test_each_required_field_missing(self):
+        for key in fixture():
+            with self.subTest(key=key):
+                d=fixture()
+                del d[key]
+                with self.assertRaisesRegex(ValueError, "missing evidence fields: " + key):
+                    assess(d)
+
+    def test_missing_observation(self):
+        d=fixture()
+        del d["checks"][0]["observed"]
+        with self.assertRaisesRegex(ValueError, "missing observed timestamp: " + REQUIRED[0]):
+            assess(d)
+
+    def test_freshness_boundary(self):
+        d=fixture()
+        d["checks"][0]["observed"]="2026-01-01T10:00:00+00:00"
+        self.assertTrue(assess(d)["review_ready"])
+        d["checks"][0]["observed"]="2026-01-01T09:59:59+00:00"
+        self.assertIn(REQUIRED[0]+":failed_or_stale", assess(d)["gaps"])
+
+    def test_cli_contract(self):
+        import json
+        import subprocess
+        import sys
+        import tempfile
+        from pathlib import Path
+        script=Path(__file__).with_name("maintenance_gate.py")
+        with tempfile.TemporaryDirectory() as directory:
+            path=Path(directory)/"synthetic.json"
+            for expected in (0, 1, 2):
+                with self.subTest(exit_code=expected):
+                    d=fixture()
+                    if expected == 1:
+                        d["approved"]=False
+                    elif expected == 2:
+                        del d["checks"]
+                    path.write_text(json.dumps(d), encoding="utf-8")
+                    run=subprocess.run([sys.executable, str(script), str(path)],
+                                       capture_output=True, text=True, timeout=10)
+                    self.assertEqual(run.returncode, expected, run.stderr)
+                    output=json.loads(run.stdout)
+                    if expected == 2:
+                        self.assertIn("error", output)
+                    else:
+                        self.assertIs(output["review_ready"], expected == 0)
+                        self.assertIs(output["automatic_authorization"], False)
+
 if __name__ == "__main__":
     unittest.main()
