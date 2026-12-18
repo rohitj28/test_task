@@ -6,12 +6,17 @@ from datetime import datetime
 REQUIRED = ["route","dns","firewall"]
 
 def stamp(value):
-    t = datetime.fromisoformat(value)
+    if not isinstance(value, str):
+        raise ValueError("timestamp must be a string")
+    # Python 3.10 does not accept the ISO UTC Z suffix directly.
+    t = datetime.fromisoformat(value[:-1] + "+00:00" if value.endswith("Z") else value)
     if t.utcoffset() is None:
         raise ValueError("timezone required")
     return t
 
 def assess(data):
+    if not isinstance(data, dict):
+        raise ValueError("evidence must be an object")
     start, end, now = (stamp(data[k]) for k in ("start", "end", "now"))
     if start >= end:
         raise ValueError("invalid window")
@@ -33,7 +38,9 @@ def assess(data):
     for row in data["checks"]:
         if not isinstance(row, dict) or not isinstance(row.get("passed"), bool):
             raise ValueError("check must contain boolean passed")
-        key = row["name"]
+        key = row.get("name")
+        if not isinstance(key, str):
+            raise ValueError("check name must be a string")
         if key not in REQUIRED or key in seen:
             raise ValueError("unexpected or duplicate check")
         seen.add(key)
