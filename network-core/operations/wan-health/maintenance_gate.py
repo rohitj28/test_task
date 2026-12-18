@@ -32,6 +32,7 @@ def assess(data):
     if not isinstance(data["checks"], list):
         raise ValueError("checks must be a list")
     gaps = []
+    diagnostics = []
     if not start <= now < end:
         gaps.append("outside_window")
     if data["owner"].strip().casefold() == data["approver"].strip().casefold():
@@ -55,9 +56,11 @@ def assess(data):
             raise ValueError("future evidence")
         if age > 300 or row["passed"] is not True:
             gaps.append(key + ":failed_or_stale")
+            diagnostics.append({"check": key, "failed": not row["passed"],
+                                "stale": age > 300, "age_seconds": age})
     gaps.extend(key + ":missing" for key in REQUIRED if key not in seen)
     return {"change_id": data["change_id"], "review_ready": not gaps,
-            "gaps": gaps, "automatic_authorization": False}
+            "gaps": gaps, "diagnostics": diagnostics, "automatic_authorization": False}
 
 def main():
     try:
