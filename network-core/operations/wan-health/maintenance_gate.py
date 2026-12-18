@@ -17,6 +17,10 @@ def stamp(value):
 def assess(data):
     if not isinstance(data, dict):
         raise ValueError("evidence must be an object")
+    required = ("start", "end", "now", "change_id", "owner", "approver", "rollback", "approved", "checks")
+    missing = [key for key in required if key not in data]
+    if missing:
+        raise ValueError("missing evidence fields: " + ", ".join(missing))
     start, end, now = (stamp(data[k]) for k in ("start", "end", "now"))
     if start >= end:
         raise ValueError("invalid window")
@@ -44,6 +48,8 @@ def assess(data):
         if key not in REQUIRED or key in seen:
             raise ValueError("unexpected or duplicate check")
         seen.add(key)
+        if "observed" not in row:
+            raise ValueError("missing observed timestamp: " + key)
         age = (now - stamp(row["observed"])).total_seconds()
         if age < 0:
             raise ValueError("future evidence")
