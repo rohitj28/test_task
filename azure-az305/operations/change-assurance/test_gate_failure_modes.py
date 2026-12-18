@@ -60,5 +60,37 @@ class FailureModes(unittest.TestCase):
         with self.assertRaises(ValueError):
             assess(d)
 
+    def test_utc_z_compatibility(self):
+        d=fixture()
+        for key in ("start", "end", "now"):
+            d[key]=d[key].replace("+00:00", "Z")
+        for row in d["checks"]:
+            row["observed"]=row["observed"].replace("+00:00", "Z")
+        result=assess(d)
+        self.assertTrue(result["review_ready"])
+        self.assertFalse(result["automatic_authorization"])
+
+    def test_invalid_timestamp_types(self):
+        for value in (None, 123, [], "2026-01-01T10:05:00"):
+            with self.subTest(value=value):
+                d=fixture()
+                d["now"]=value
+                with self.assertRaises(ValueError):
+                    assess(d)
+
+    def test_invalid_check_names(self):
+        for value in (None, [], 1):
+            with self.subTest(value=value):
+                d=fixture()
+                d["checks"][0]["name"]=value
+                with self.assertRaises(ValueError):
+                    assess(d)
+
+    def test_invalid_top_level(self):
+        for value in (None, [], "invalid"):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    assess(value)
+
 if __name__ == "__main__":
     unittest.main()
