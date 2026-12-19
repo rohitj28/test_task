@@ -158,5 +158,36 @@ class FailureModes(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "invalid window"):
             assess(d)
 
+
+    def test_diagnostic_matrix(self):
+        for passed, age, failed, stale in (
+            (True, 0, False, False), (True, 300, False, False),
+            (False, 0, True, False), (True, 301, False, True),
+            (False, 301, True, True),
+        ):
+            with self.subTest(passed=passed, age=age):
+                from datetime import datetime, timedelta
+                d=fixture()
+                row=d["checks"][0]
+                row["passed"]=passed
+                row["observed"]=(datetime.fromisoformat(d["now"])-timedelta(seconds=age)).isoformat()
+                result=assess(d)
+                expected=[dict(check=REQUIRED[0], failed=failed, stale=stale, age_seconds=age)] if failed or stale else []
+                self.assertEqual(result["diagnostics"], expected)
+                self.assertIs(result["review_ready"], not (failed or stale))
+                self.assertIs(result["automatic_authorization"], False)
+
+    def test_multiple_diagnostics_and_missing_evidence(self):
+        d=fixture()
+        d["checks"][0]["passed"]=False
+        d["checks"][1]["observed"]="2026-01-01T09:59:59+00:00"
+        d["checks"].pop()
+        result=assess(d)
+        self.assertEqual(result["diagnostics"], [
+            dict(check=REQUIRED[0], failed=True, stale=False, age_seconds=0),
+            dict(check=REQUIRED[1], failed=False, stale=True, age_seconds=301)])
+        self.assertIn(REQUIRED[2]+":missing", result["gaps"])
+        self.assertFalse(result["review_ready"])
+
 if __name__ == "__main__":
     unittest.main()
